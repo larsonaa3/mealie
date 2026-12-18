@@ -1,0 +1,68 @@
+# Mealie for a home server: Mealie + PostgreSQL, with an optional Cloudflare Tunnel
+# so you can reach it from anywhere without opening ports on your router.
+#
+#   cp .env.example .env    # then fill in the values
+#   docker compose up -d                          # local network only
+#   docker compose --profile tunnel up -d         # also expose via Cloudflare Tunnel
+
+services:
+  mealie:
+    # Check https://github.com/mealie-recipes/mealie/releases for the newest tag before first run.
+    image: ghcr.io/mealie-recipes/mealie:${MEALIE_VERSION:-v2.8.0}
+    container_name: mealie
+    restart: unless-stopped
+    ports:
+      - "${MEALIE_PORT:-9925}:9000"
+    deploy:
+      resources:
+        limits:
+          memory: 1000M
+    volumes:
+      - ./data/mealie:/app/data
+    environment:
+      ALLOW_SIGNUP: "false"
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-America/Chicago}
+      BASE_URL: ${BASE_URL}
+      DB_ENGINE: postgres
+      POSTGRES_USER: mealie
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_SERVER: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: mealie
+      # AI features: import from photos, fall back to AI when a website has no structured recipe,
+      # and smarter ingredient parsing. Leave blank to disable.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:15
+    container_name: mealie-postgres
+    restart: unless-stopped
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: mealie
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: mealie
+      PGUSER: mealie
+    healthcheck:
+      test: ["CMD", "pg_isready"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: mealie-tunnel
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - mealie
