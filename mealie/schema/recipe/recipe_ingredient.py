@@ -2,18 +2,22 @@ from __future__ import annotations
 
 import datetime
 import enum
+from enum import StrEnum
 from fractions import Fraction
-from typing import ClassVar
+from typing import Any, ClassVar
 from uuid import UUID, uuid4
 
 from pydantic import UUID4, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy.orm import joinedload, selectinload
 from sqlalchemy.orm.interfaces import LoaderOption
 
-from mealie.db.models.recipe import IngredientFoodModel
+from mealie.db.models.recipe import IngredientFoodModel, IngredientFoodSubstitutionModel, IngredientUnitModel
+from mealie.lang.locale_config import LocalePluralFoodHandling
+from mealie.lang.providers import get_locale_context
 from mealie.schema._mealie import MealieModel
-from mealie.schema._mealie.mealie_model import UpdatedAtField
+from mealie.schema._mealie.mealie_model import MealieOutModel, UpdatedAtField
 from mealie.schema._mealie.types import NoneFloat
+from mealie.schema.recipe.recipe import RecipeDraft
 from mealie.schema.response.pagination import PaginationBase
 
 INGREDIENT_QTY_PRECISION = 3
@@ -29,6 +33,28 @@ def display_fraction(fraction: Fraction):
         + "/"
         + "".join([SUBSCRIPT[c] for c in str(fraction.denominator)])
     )
+
+
+class StandardizedUnitType(StrEnum):
+    """
+    An arbitrary list of standardized units supported by unit conversions.
+    The backend doesn't really care what standardized unit you use, as long as it's recognized,
+    but defining them here keeps it consistant with the frontend.
+    """
+
+    # Imperial
+    FLUID_OUNCE = "fluid_ounce"
+    CUP = "cup"
+
+    OUNCE = "ounce"
+    POUND = "pound"
+
+    # Metric
+    MILLILITER = "milliliter"
+    LITER = "liter"
+
+    GRAM = "gram"
+    KILOGRAM = "kilogram"
 
 
 class UnitFoodBase(MealieModel):
@@ -47,6 +73,10 @@ class UnitFoodBase(MealieModel):
 
         return v
 
+    @field_validator("description", mode="before")
+    def convert_none_description_to_empty(cls, v):
+        return "" if v is None else v
+
     @field_validator("extras", mode="before")
     def convert_extras_to_dict(cls, v):
         if isinstance(v, dict):
@@ -55,28 +85,144 @@ class UnitFoodBase(MealieModel):
         return {x.key_name: x.value for x in v} if v else {}
 
 
-class CreateIngredientFoodAlias(MealieModel):
+class IngredientFoodAliasCreate(MealieModel):
     name: str
 
 
-class IngredientFoodAlias(CreateIngredientFoodAlias):
+class IngredientFoodAlias(IngredientFoodAliasCreate):
     model_config = ConfigDict(from_attributes=True)
 
 
-class CreateIngredientFood(UnitFoodBase):
+class IngredientFoodSummary(MealieOutModel):
+    """
+    A trimmed projection of a food, with nothing on it that can recurse.
+
+    Substitutions reference this rather than the full IngredientFoodOut, which would make
+    Pydantic walk food -> substitutions -> food forever and generate an equally circular
+    TypeScript type.
+    """
+
+    id: UUID4
+    name: str
+    plural_name: str | None = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class SubstitutionBase(MealieModel):
+    """
+    One "may be replaced by" substitution. The substitute food and the note are independently
+    optional, but at least one must be present, so a substitution may be another food
+    ("chicken broth"), free text ("water and a bouillon cube"), or a food with a caveat.
+    """
+
+    substitute_food_id: UUID4 | None = None
+    note: str | None = None
+
+    @field_validator("substitute_food_id", mode="before")
+    def convert_empty_id_to_none(cls, v):
+        # the frontend sometimes sends an empty string rather than null
+        return v or None
+
+    @field_validator("note", mode="before")
+    def convert_blank_note_to_none(cls, v):
+        return (v.strip() or None) if isinstance(v, str) else v
+
+    @model_validator(mode="after")
+    def validate_not_empty(self):
+        if not self.substitute_food_id and not self.note:
+            raise ValueError("a substitution must have a substitute food, a note, or both")
+
+        return self
+
+    @staticmethod
+    def prune(value: Any) -> Any:
+        """
+        Drops empty substitutions and de-dupes them by substitute food, keeping the first.
+
+        Parents call this before their substitutions validate, because an empty row is a UI
+        artifact rather than a client bug, and validate_not_empty rejects it outright.
+        """
+
+        if not isinstance(value, list):
+            return value
+
+        pruned = []
+        seen_food_ids: set[str] = set()
+        for substitution in value:
+            if isinstance(substitution, dict):
+                food_id = substitution.get("substituteFoodId", substitution.get("substitute_food_id"))
+                note = substitution.get("note")
+            else:
+                food_id = getattr(substitution, "substitute_food_id", None)
+                note = getattr(substitution, "note", None)
+
+            if isinstance(note, str):
+                note = note.strip()
+
+            if not food_id and not note:
+                continue
+
+            if food_id:
+                # note-only substitutions have no id to de-dupe on, and repeated notes are legitimate,
+                # so they must not be collapsed together here
+                food_id = str(food_id)
+                if food_id in seen_food_ids:
+                    continue
+
+                seen_food_ids.add(food_id)
+
+            pruned.append(substitution)
+
+        return pruned
+
+
+class IngredientFoodSubstitutionCreate(SubstitutionBase): ...
+
+
+class IngredientFoodSubstitution(IngredientFoodSubstitutionCreate):
+    substitute_food: IngredientFoodSummary | None = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class RecipeIngredientSubstitutionCreate(SubstitutionBase): ...
+
+
+class RecipeIngredientSubstitution(RecipeIngredientSubstitutionCreate):
+    substitute_food: IngredientFoodSummary | None = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class IngredientFoodCreate(UnitFoodBase):
     label_id: UUID4 | None = None
-    aliases: list[CreateIngredientFoodAlias] = []
+    aliases: list[IngredientFoodAliasCreate] = []
+    substitutions: list[IngredientFoodSubstitutionCreate] = []
     households_with_ingredient_food: list[str] = []
 
+    @field_validator("substitutions", mode="before")
+    def remove_empty_substitutions(cls, v):
+        return SubstitutionBase.prune(v)
 
-class SaveIngredientFood(CreateIngredientFood):
+    @model_validator(mode="after")
+    def validate_no_self_substitution(self):
+        if self.id and any(sub.substitute_food_id == self.id for sub in self.substitutions):
+            raise ValueError("a food cannot be substituted with itself")
+
+        return self
+
+
+class IngredientFoodSave(IngredientFoodCreate):
     group_id: UUID4
 
 
-class IngredientFood(CreateIngredientFood):
+class IngredientFoodOut(IngredientFoodCreate, MealieOutModel):
     id: UUID4
     label: MultiPurposeLabelSummary | None = None
-    aliases: list[IngredientFoodAlias] = []
+    aliases: list[IngredientFoodAlias] = []  # type: ignore[assignment]  # narrows the create type's items; list is invariant
+    recipe_count: int = 0
+    substitutions: list[IngredientFoodSubstitution] = []  # type: ignore[assignment]  # narrows the create type's items; list is invariant
 
     created_at: datetime.datetime | None = None
     updated_at: datetime.datetime | None = UpdatedAtField(None)
@@ -92,8 +238,10 @@ class IngredientFood(CreateIngredientFood):
     def loader_options(cls) -> list[LoaderOption]:
         return [
             selectinload(IngredientFoodModel.households_with_ingredient_food),
+            selectinload(IngredientFoodModel.aliases),
             joinedload(IngredientFoodModel.extras),
             joinedload(IngredientFoodModel.label),
+            selectinload(IngredientFoodModel.substitutions).joinedload(IngredientFoodSubstitutionModel.substitute_food),
         ]
 
     @field_validator("households_with_ingredient_food", mode="before")
@@ -106,37 +254,52 @@ class IngredientFood(CreateIngredientFood):
         except AttributeError:
             return v
 
-    def is_on_hand(self, household_slug: str) -> bool:
-        return household_slug in self.households_with_tool
-
 
 class IngredientFoodPagination(PaginationBase):
-    items: list[IngredientFood]
+    items: list[IngredientFoodOut]
 
 
-class CreateIngredientUnitAlias(MealieModel):
+class IngredientUnitAliasCreate(MealieModel):
     name: str
 
 
-class IngredientUnitAlias(CreateIngredientUnitAlias):
+class IngredientUnitAlias(IngredientUnitAliasCreate):
     model_config = ConfigDict(from_attributes=True)
 
 
-class CreateIngredientUnit(UnitFoodBase):
+class IngredientUnitCreate(UnitFoodBase):
     fraction: bool = True
     abbreviation: str = ""
     plural_abbreviation: str | None = ""
     use_abbreviation: bool = False
-    aliases: list[CreateIngredientUnitAlias] = []
+
+    aliases: list[IngredientUnitAliasCreate] = []
+    standard_quantity: float | None = None
+    standard_unit: str | None = None
+
+    @model_validator(mode="after")
+    def validate_standardization_fields(self):
+        # If one is set, the other must be set.
+        # If quantity is <= 0, it's considered not set.
+        if not self.standard_unit:
+            self.standard_quantity = self.standard_unit = None
+        elif not ((self.standard_quantity or 0) > 0):
+            self.standard_quantity = self.standard_unit = None
+
+        return self
 
 
-class SaveIngredientUnit(CreateIngredientUnit):
+class IngredientUnitSave(IngredientUnitCreate):
     group_id: UUID4
 
 
-class IngredientUnit(CreateIngredientUnit):
+class IngredientUnitOut(IngredientUnitCreate, MealieOutModel):
     id: UUID4
-    aliases: list[IngredientUnitAlias] = []
+    aliases: list[IngredientUnitAlias] = []  # type: ignore[assignment]  # narrows the create type's items; list is invariant
+
+    @classmethod
+    def loader_options(cls) -> list[LoaderOption]:
+        return [selectinload(IngredientUnitModel.aliases)]
 
     created_at: datetime.datetime | None = None
     updated_at: datetime.datetime | None = UpdatedAtField(None)
@@ -152,33 +315,18 @@ class IngredientUnit(CreateIngredientUnit):
 
 
 class RecipeIngredientBase(MealieModel):
-    quantity: NoneFloat = 1
-    unit: IngredientUnit | CreateIngredientUnit | None = None
-    food: IngredientFood | CreateIngredientFood | None = None
-    note: str | None = ""
+    quantity: NoneFloat = 0
+    unit: IngredientUnitOut | IngredientUnitCreate | None = None
+    food: IngredientFoodOut | IngredientFoodCreate | None = None
+    referenced_recipe: RecipeDraft | None = None
 
-    is_food: bool | None = None
-    disable_amount: bool | None = None
+    note: str | None = ""
     display: str = ""
     """
     How the ingredient should be displayed
 
     Automatically calculated after the object is created, unless overwritten
     """
-
-    @model_validator(mode="after")
-    def calculate_missing_food_flags(self):
-        # calculate missing is_food and disable_amount values
-        # we can't do this in a validator since they depend on each other
-        if self.is_food is None and self.disable_amount is not None:
-            self.is_food = not self.disable_amount
-        elif self.disable_amount is None and self.is_food is not None:
-            self.disable_amount = not self.is_food
-        elif self.is_food is None and self.disable_amount is None:
-            self.is_food = bool(self.food)
-            self.disable_amount = not self.is_food
-
-        return self
 
     @model_validator(mode="after")
     def format_display(self):
@@ -191,7 +339,7 @@ class RecipeIngredientBase(MealieModel):
     @classmethod
     def validate_unit(cls, v):
         if isinstance(v, str):
-            return CreateIngredientUnit(name=v)
+            return IngredientUnitCreate(name=v)
         else:
             return v
 
@@ -199,7 +347,7 @@ class RecipeIngredientBase(MealieModel):
     @classmethod
     def validate_food(cls, v):
         if isinstance(v, str):
-            return CreateIngredientFood(name=v)
+            return IngredientFoodCreate(name=v)
         else:
             return v
 
@@ -253,59 +401,81 @@ class RecipeIngredientBase(MealieModel):
 
         return unit_val
 
-    def _format_food_for_display(self) -> str:
+    def _format_food_for_display(self, plural_handling: LocalePluralFoodHandling) -> str:
         if not self.food:
             return ""
 
-        use_plural = (not self.quantity) or self.quantity > 1
+        if self.quantity and self.quantity <= 1:
+            use_plural = False
+        else:
+            match plural_handling:
+                case LocalePluralFoodHandling.NEVER:
+                    use_plural = False
+                case LocalePluralFoodHandling.WITHOUT_UNIT:
+                    # if quantity is zero then unit is not shown even if it's set
+                    use_plural = not (self.quantity and self.unit)
+                case LocalePluralFoodHandling.ALWAYS:
+                    use_plural = True
+                case _:
+                    use_plural = False
+
         if use_plural:
             return self.food.plural_name or self.food.name
         else:
             return self.food.name
 
     def _format_display(self) -> str:
-        components = []
+        locale_context = get_locale_context()
+        if locale_context:
+            _, locale_cfg = locale_context
+            plural_food_handling = locale_cfg.plural_food_handling
+        else:
+            plural_food_handling = LocalePluralFoodHandling.WITHOUT_UNIT
 
-        use_food = True
-        if self.is_food is False:
-            use_food = False
-        elif self.disable_amount is True:
-            use_food = False
+        components: list[str] = []
 
-        # ingredients with no food come across with a qty of 1, which looks weird
-        # e.g. "1 2 tbsp of olive oil"
-        if self.quantity and (use_food or self.quantity != 1):
+        if self.quantity:
             components.append(self._format_quantity_for_display())
 
-        if not use_food:
-            components.append(self.note or "")
-        else:
-            if self.quantity and self.unit:
-                components.append(self._format_unit_for_display())
+        if self.quantity and self.unit:
+            components.append(self._format_unit_for_display())
 
-            if self.food:
-                components.append(self._format_food_for_display())
+        if self.food:
+            components.append(self._format_food_for_display(plural_food_handling))
 
-            if self.note:
-                components.append(self.note)
+        if self.note:
+            components.append(self.note)
 
         return " ".join(components).strip()
 
 
 class IngredientUnitPagination(PaginationBase):
-    items: list[IngredientUnit]
+    items: list[IngredientUnitOut]
 
 
 class RecipeIngredient(RecipeIngredientBase):
     title: str | None = None
     original_text: str | None = None
-    disable_amount: bool = True
+
+    # kept off RecipeIngredientBase: its only other subclass is ShoppingListItemBase, which has
+    # nowhere to store these, so inheriting them would advertise a field that is always empty
+    substitutions: list[RecipeIngredientSubstitution] = []
 
     # Ref is used as a way to distinguish between an individual ingredient on the frontend
     # It is required for the reorder and section titles to function properly because of how
     # Vue handles reactivity. ref may serve another purpose in the future.
     reference_id: UUID = Field(default_factory=uuid4)
     model_config = ConfigDict(from_attributes=True)
+
+    @field_validator("substitutions", mode="before")
+    @classmethod
+    def remove_empty_substitutions(cls, v):
+        return SubstitutionBase.prune(v)
+
+    @field_validator("reference_id", mode="before")
+    @classmethod
+    def ensure_reference_id(cls, value) -> UUID:
+        return value or uuid4()
 
     @field_validator("quantity", mode="before")
     @classmethod
@@ -346,7 +516,7 @@ class ParsedIngredient(MealieModel):
     ingredient: RecipeIngredient
 
 
-class RegisteredParser(str, enum.Enum):
+class RegisteredParser(enum.StrEnum):
     nlp = "nlp"
     brute = "brute"
     openai = "openai"
@@ -362,16 +532,16 @@ class IngredientRequest(MealieModel):
     ingredient: str
 
 
-class MergeFood(MealieModel):
+class IngredientFoodMerge(MealieModel):
     from_food: UUID4
     to_food: UUID4
 
 
-class MergeUnit(MealieModel):
+class IngredientUnitMerge(MealieModel):
     from_unit: UUID4
     to_unit: UUID4
 
 
 from mealie.schema.labels.multi_purpose_label import MultiPurposeLabelSummary  # noqa: E402
 
-IngredientFood.model_rebuild()
+IngredientFoodOut.model_rebuild()

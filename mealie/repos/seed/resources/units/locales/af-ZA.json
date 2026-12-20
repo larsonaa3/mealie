@@ -1,31 +1,31 @@
 {
     "teaspoon": {
         "name": "teelepel",
-        "plural_name": "teaspoons",
+        "plural_name": "teelepel",
         "description": "",
         "abbreviation": "tl"
     },
     "tablespoon": {
         "name": "eetlepel",
-        "plural_name": "tablespoons",
+        "plural_name": "eetlepel",
         "description": "",
         "abbreviation": "el"
     },
     "cup": {
         "name": "koppie",
-        "plural_name": "cups",
+        "plural_name": "koppie",
         "description": "",
         "abbreviation": "c"
     },
     "fluid-ounce": {
         "name": "vloeistofons",
-        "plural_name": "fluid ounces",
+        "plural_name": "vloeistofons",
         "description": "",
         "abbreviation": "fl oz"
     },
     "pint": {
         "name": "pint",
-        "plural_name": "pints",
+        "plural_name": "pint",
         "description": "",
         "abbreviation": "pt"
     },
@@ -46,6 +46,18 @@
         "plural_name": "milliliters",
         "description": "",
         "abbreviation": "ml"
+    },
+    "centiliter": {
+        "name": "centiliter",
+        "plural_name": "centiliters",
+        "description": "",
+        "abbreviation": "cl"
+    },
+    "deciliter": {
+        "name": "deciliter",
+        "plural_name": "deciliters",
+        "description": "",
+        "abbreviation": "dl"
     },
     "liter": {
         "name": "liter",
@@ -135,6 +147,36 @@
     "pinch": {
         "name": "pinch",
         "plural_name": "pinches",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sprig": {
+        "name": "sprig",
+        "plural_name": "sprigs",
+        "description": "",
+        "abbreviation": ""
+    },
+    "slice": {
+        "name": "slice",
+        "plural_name": "slices",
+        "description": "",
+        "abbreviation": ""
+    },
+    "stalk": {
+        "name": "stalk",
+        "plural_name": "stalks",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sheet": {
+        "name": "sheet",
+        "plural_name": "sheets",
+        "description": "",
+        "abbreviation": ""
+    },
+    "drop": {
+        "name": "drop",
+        "plural_name": "drops",
         "description": "",
         "abbreviation": ""
     }

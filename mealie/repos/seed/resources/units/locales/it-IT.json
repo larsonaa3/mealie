@@ -7,19 +7,19 @@
     },
     "tablespoon": {
         "name": "cucchiaio",
-        "plural_name": "cucchiaio da tavola",
+        "plural_name": "cucchiai",
         "description": "",
-        "abbreviation": "cucch.o"
+        "abbreviation": "cucchiaio"
     },
     "cup": {
         "name": "tazza",
         "plural_name": "tazze",
         "description": "",
-        "abbreviation": "c"
+        "abbreviation": "tazza"
     },
     "fluid-ounce": {
         "name": "oncia liquida",
-        "plural_name": "once fluide",
+        "plural_name": "once liquide",
         "description": "",
         "abbreviation": "fl oz"
     },
@@ -30,8 +30,8 @@
         "abbreviation": "pt"
     },
     "quart": {
-        "name": "quarto di pinta",
-        "plural_name": "quarti",
+        "name": "quarto di gallone",
+        "plural_name": "quarti di gallone",
         "description": "",
         "abbreviation": "qt"
     },
@@ -47,11 +47,23 @@
         "description": "",
         "abbreviation": "ml"
     },
+    "centiliter": {
+        "name": "centilitro",
+        "plural_name": "centilitri",
+        "description": "",
+        "abbreviation": "cl"
+    },
+    "deciliter": {
+        "name": "deciliter",
+        "plural_name": "deciliters",
+        "description": "",
+        "abbreviation": "dl"
+    },
     "liter": {
         "name": "litro",
         "plural_name": "litri",
         "description": "",
-        "abbreviation": "l"
+        "abbreviation": "L"
     },
     "pound": {
         "name": "libbra",
@@ -91,8 +103,8 @@
         "abbreviation": ""
     },
     "dash": {
-        "name": "pizzico",
-        "plural_name": "trattini",
+        "name": "goccio",
+        "plural_name": "gocci",
         "description": "",
         "abbreviation": ""
     },
@@ -115,13 +127,13 @@
         "abbreviation": ""
     },
     "can": {
-        "name": "lattina",
-        "plural_name": "lattine",
+        "name": "barattolo",
+        "plural_name": "barattoli",
         "description": "",
         "abbreviation": ""
     },
     "bunch": {
-        "name": "mucchio",
+        "name": "mazzo",
         "plural_name": "mucchi",
         "description": "",
         "abbreviation": ""
@@ -135,6 +147,36 @@
     "pinch": {
         "name": "pizzico",
         "plural_name": "pizzichi",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sprig": {
+        "name": "rametto",
+        "plural_name": "rametti",
+        "description": "",
+        "abbreviation": ""
+    },
+    "slice": {
+        "name": "slice",
+        "plural_name": "slices",
+        "description": "",
+        "abbreviation": ""
+    },
+    "stalk": {
+        "name": "stalk",
+        "plural_name": "stalks",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sheet": {
+        "name": "sheet",
+        "plural_name": "sheets",
+        "description": "",
+        "abbreviation": ""
+    },
+    "drop": {
+        "name": "drop",
+        "plural_name": "drops",
         "description": "",
         "abbreviation": ""
     }

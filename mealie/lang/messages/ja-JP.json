@@ -5,9 +5,16 @@
     "recipe": {
         "unique-name-error": "レシピ名が重複しています",
         "recipe-created": "レシピが作成されました",
+        "made-this-as-side": "{name} さんが副菜につくりました",
+        "made-this-for-breakfast": "{name} さんが朝食につくりました",
+        "made-this-for-lunch": "{name} さんがランチにつくりました",
+        "made-this-for-dinner": "{name} さんが夕食につくりました",
+        "made-this-for-snack": "{name} さんがおやつにつくりました",
+        "made-this-for-drink": "{name} さんがドリンクとしてつくりました",
+        "made-this-for-dessert": "{name} さんがデザートにつくりました",
+        "recipe-image-deleted": "レシピ画像を削除しました",
         "recipe-defaults": {
-            "ingredient-note": "小麦粉1カップ",
-            "step-text": "レシピの手順など、レシピページはmarkdown構文に対応しています\n\n例）\n[ミーリー](https://demo.mealie.io)\n"
+            "name": "New Recipe"
         },
         "servings-text": {
             "makes": "作成",
@@ -16,10 +23,59 @@
             "servings": "人前",
             "yield": "人分",
             "yields": "人分"
+        },
+        "and-amount": "and {amount}",
+        "pdf": {
+            "cookbook": "レシピ集",
+            "contents": "目次",
+            "ingredients": "材料",
+            "instructions": "作り方",
+            "notes": "メモ",
+            "prep-time": "下準備にかかる時間",
+            "cook-time": "調理時間",
+            "total-time": "合計時間"
+        },
+        "import-errors": {
+            "ai-not-enabled": "AI services are not enabled",
+            "ai-request-failed": "The AI provider was unable to complete the request. Please try again",
+            "document-too-many-images": "{filename} has too many images to process (more than {max_images}).",
+            "document-unreadable": "Couldn't read {filename}. It may be empty, damaged or password protected, or contain no text.",
+            "image-provider-not-enabled": "AI image services are not enabled",
+            "invalid-mealie-export": "Mealieからエクスポートされたレシピのようですが、インポートできませんでした。",
+            "no-recipe-found": "No recipe was found in the provided source",
+            "no-source": "No content, images, or URL were provided",
+            "provider-returned-nothing": "The AI provider did not return a recipe",
+            "unknown-error": "Something went wrong while creating the recipe. Please try again",
+            "unreadable-source": "Unable to read any content from the provided source",
+            "video-download-failed": "Unable to download the video. It may be private, removed, or from an unsupported site"
+        },
+        "create-progress": {
+            "creating-recipe": "Creating recipe...",
+            "creating-recipe-from-transcript-with-ai": "Creating recipe from transcript with AI...",
+            "creating-recipe-from-webpage-data": "Creating recipe from webpage data...",
+            "downloading-image": "Downloading image...",
+            "downloading-video": "Downloading video...",
+            "enriching-instructions": "手順の詳細を追加しています…",
+            "extracting-recipe-data": "Extracting recipe data...",
+            "fetching-webpage": "Fetching webpage...",
+            "organizing-recipe": "Organizing recipe...",
+            "reading-images-with-ai": "Reading images with AI...",
+            "reading-source-with-ai": "Reading source with AI...",
+            "transcribing-audio-with-ai": "Transcribing audio with AI...",
+            "translating-recipe": "Translating recipe..."
         }
     },
     "mealplan": {
-        "no-recipes-match-your-rules": "ルールに合致するレシピはありません"
+        "no-recipes-match-your-rules": "ルールに合致するレシピはありません",
+        "entry-type": {
+            "breakfast": "breakfast",
+            "lunch": "lunch",
+            "dinner": "dinner",
+            "side": "side",
+            "snack": "snack",
+            "drink": "drink",
+            "dessert": "dessert"
+        }
     },
     "user": {
         "user-updated": "ユーザーを更新しました",
@@ -31,8 +87,10 @@
         "report-deleted": "レポートを削除しました。"
     },
     "exceptions": {
-        "permission_denied": "この操作を実行する権限がありません",
+        "permission-denied": "この操作を実行する権限がありません\n",
+        "recursive-recipe-link": "A recipe cannot reference itself, either directly or indirectly",
         "no-entry-found": "リクエストされた情報は見つかりませんでした",
+        "rate-limit-error": "The AI provider is rate limiting requests. Please wait a moment and try again",
         "integrity-error": "データベースの整合性エラー",
         "username-conflict-error": "この ユーザー名はすでに使用されています。",
         "email-conflict-error": "このメールアドレスはすでに使用されています。"
@@ -43,7 +101,44 @@
         "generic-created-with-url": "{name} が作成されました: {url}",
         "generic-updated-with-url": "{name} が更新されました: {url}",
         "generic-duplicated": "{name} が複製されました",
-        "generic-deleted": "{name} が削除されました"
+        "generic-deleted": "{name} が削除されました",
+        "logged-out": "ログアウトしました",
+        "event-title": {
+            "test-message": "Test Message",
+            "webhook-task": "Webhook Task",
+            "recipe-created": "Recipe Created",
+            "recipe-updated": "Recipe Updated",
+            "recipe-deleted": "Recipe Deleted",
+            "user-signup": "User Signup",
+            "data-migrations": "Data Migrations",
+            "data-export": "Data Export",
+            "data-import": "Data Import",
+            "mealplan-entry-created": "Meal Plan Entry Created",
+            "mealplan-entry-updated": "Meal Plan Entry Updated",
+            "mealplan-entry-deleted": "Meal Plan Entry Deleted",
+            "shopping-list-created": "Shopping List Created",
+            "shopping-list-updated": "Shopping List Updated",
+            "shopping-list-deleted": "Shopping List Deleted",
+            "cookbook-created": "Cookbook Created",
+            "cookbook-updated": "Cookbook Updated",
+            "cookbook-deleted": "Cookbook Deleted",
+            "tag-created": "Tag Created",
+            "tag-updated": "Tag Updated",
+            "tag-deleted": "Tag Deleted",
+            "category-created": "Category Created",
+            "category-updated": "Category Updated",
+            "category-deleted": "Category Deleted",
+            "label-created": "Label Created",
+            "label-updated": "Label Updated",
+            "label-deleted": "Label Deleted"
+        },
+        "test-message-body": "This is a test notification from Mealie.",
+        "mealplan-entry-created": "Meal plan entry created for {date} for {entry_type}",
+        "mealplan-entry-updated": "Meal plan entry updated for {date} for {entry_type}",
+        "mealplan-entry-deleted": "Meal plan entry deleted for {date} for {entry_type}",
+        "mealplan-range-entry-created": "{date}から{end_date}までの{entry_type}の献立を登録しました。",
+        "mealplan-range-entry-updated": "{date}から{end_date}までの{entry_type}の献立を更新しました。",
+        "mealplan-range-entry-deleted": "{date}から{end_date}までの{entry_type}の献立を削除しました。"
     },
     "datetime": {
         "year": "年",

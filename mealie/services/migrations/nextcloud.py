@@ -1,5 +1,4 @@
 import tempfile
-import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -9,13 +8,7 @@ from mealie.schema.reports.reports import ReportEntryCreate
 
 from ._migration_base import BaseMigrator
 from .utils.migration_alias import MigrationAlias
-from .utils.migration_helpers import (
-    MigrationReaders,
-    glob_walker,
-    import_image,
-    parse_iso8601_duration,
-    split_by_comma,
-)
+from .utils.migration_helpers import MigrationReaders, extract_zip, glob_walker, split_by_comma
 
 
 @dataclass
@@ -52,9 +45,9 @@ class NextcloudMigrator(BaseMigrator):
         self.key_aliases = [
             MigrationAlias(key="tags", alias="keywords", func=split_by_comma),
             MigrationAlias(key="orgURL", alias="url", func=None),
-            MigrationAlias(key="totalTime", alias="totalTime", func=parse_iso8601_duration),
-            MigrationAlias(key="prepTime", alias="prepTime", func=parse_iso8601_duration),
-            MigrationAlias(key="performTime", alias="cookTime", func=parse_iso8601_duration),
+            MigrationAlias(key="totalTime", alias="totalTime", func=None),
+            MigrationAlias(key="prepTime", alias="prepTime", func=None),
+            MigrationAlias(key="performTime", alias="cookTime", func=None),
         ]
 
     @classmethod
@@ -74,18 +67,20 @@ class NextcloudMigrator(BaseMigrator):
 
         # get potential recipe dirs
         with tempfile.TemporaryDirectory() as tmpdir:
-            with zipfile.ZipFile(self.archive) as zip_file:
-                zip_file.extractall(tmpdir)
+            extract_zip(self.archive, tmpdir)
 
             base_dir = self.get_zip_base_path(Path(tmpdir))
             potential_recipe_dirs = glob_walker(base_dir, glob_str="**/[!.]*.json", return_parent=True)
             nextcloud_dirs = {y.slug: y for x in potential_recipe_dirs if (y := NextcloudDir.from_dir(x))}
 
+            # kept in step with `all_recipes`, so each result can be paired with its source directory
+            imported_dirs: list[NextcloudDir] = []
             all_recipes = []
             for _, nc_dir in nextcloud_dirs.items():
                 try:
                     recipe = self.clean_recipe_dictionary(nc_dir.recipe)
                     all_recipes.append(recipe)
+                    imported_dirs.append(nc_dir)
                 except Exception as e:
                     self.logger.exception(e)
                     self.report_entries.append(
@@ -99,8 +94,7 @@ class NextcloudMigrator(BaseMigrator):
 
             all_statuses = self.import_recipes_to_database(all_recipes)
 
-            for slug, recipe_id, status in all_statuses:
-                if status:
-                    nc_dir = nextcloud_dirs[slug]
-                    if nc_dir.image:
-                        import_image(nc_dir.image, recipe_id)
+            # the saved slug differs from the source's when a recipe with the same name already exists
+            for (slug, recipe_id, status), nc_dir in zip(all_statuses, imported_dirs, strict=True):
+                if status and recipe_id and nc_dir.image:
+                    self.import_image(slug, nc_dir.image, recipe_id, extraction_root=base_dir)

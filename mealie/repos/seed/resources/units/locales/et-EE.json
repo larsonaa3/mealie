@@ -1,19 +1,19 @@
 {
     "teaspoon": {
         "name": "teelusikas",
-        "plural_name": "teelusikad",
+        "plural_name": "teelusikat",
         "description": "",
         "abbreviation": "tl"
     },
     "tablespoon": {
         "name": "supilusikas",
-        "plural_name": "supilusikad",
+        "plural_name": "supilusikat",
         "description": "",
         "abbreviation": "sl"
     },
     "cup": {
         "name": "tass",
-        "plural_name": "tassid",
+        "plural_name": "tassi",
         "description": "",
         "abbreviation": "tassi"
     },
@@ -46,6 +46,18 @@
         "plural_name": "milliliitrit",
         "description": "",
         "abbreviation": "ml"
+    },
+    "centiliter": {
+        "name": "centiliter",
+        "plural_name": "centiliters",
+        "description": "",
+        "abbreviation": "cl"
+    },
+    "deciliter": {
+        "name": "deciliter",
+        "plural_name": "deciliters",
+        "description": "",
+        "abbreviation": "dl"
     },
     "liter": {
         "name": "liiter",
@@ -135,6 +147,36 @@
     "pinch": {
         "name": "näpuotsatäis",
         "plural_name": "näpuotsatäit",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sprig": {
+        "name": "sprig",
+        "plural_name": "sprigs",
+        "description": "",
+        "abbreviation": ""
+    },
+    "slice": {
+        "name": "slice",
+        "plural_name": "slices",
+        "description": "",
+        "abbreviation": ""
+    },
+    "stalk": {
+        "name": "stalk",
+        "plural_name": "stalks",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sheet": {
+        "name": "sheet",
+        "plural_name": "sheets",
+        "description": "",
+        "abbreviation": ""
+    },
+    "drop": {
+        "name": "drop",
+        "plural_name": "drops",
         "description": "",
         "abbreviation": ""
     }

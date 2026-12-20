@@ -3,7 +3,7 @@
         "name": "colher de chá",
         "plural_name": "colheres de chá",
         "description": "",
-        "abbreviation": "cc"
+        "abbreviation": "col. sopa"
     },
     "tablespoon": {
         "name": "colher de sopa",
@@ -31,7 +31,7 @@
     },
     "quart": {
         "name": "litro",
-        "plural_name": "quarts",
+        "plural_name": "litros",
         "description": "",
         "abbreviation": "l"
     },
@@ -46,6 +46,18 @@
         "plural_name": "mililitros",
         "description": "",
         "abbreviation": "ml"
+    },
+    "centiliter": {
+        "name": "centiliter",
+        "plural_name": "centiliters",
+        "description": "",
+        "abbreviation": "cl"
+    },
+    "deciliter": {
+        "name": "deciliter",
+        "plural_name": "deciliters",
+        "description": "",
+        "abbreviation": "dl"
     },
     "liter": {
         "name": "litro",
@@ -73,7 +85,7 @@
         "abbreviation": "g"
     },
     "kilogram": {
-        "name": "kilograma",
+        "name": "quilograma",
         "plural_name": "quilos",
         "description": "",
         "abbreviation": "kg"
@@ -85,14 +97,14 @@
         "abbreviation": "mg"
     },
     "splash": {
-        "name": "punhado",
-        "plural_name": "splashes",
+        "name": "salpico",
+        "plural_name": "salpicadas",
         "description": "",
         "abbreviation": ""
     },
     "dash": {
         "name": "pitada",
-        "plural_name": "dashes",
+        "plural_name": "pitadas",
         "description": "",
         "abbreviation": ""
     },
@@ -110,7 +122,7 @@
     },
     "clove": {
         "name": "cravo",
-        "plural_name": "cravos",
+        "plural_name": "dentes",
         "description": "",
         "abbreviation": ""
     },
@@ -121,8 +133,8 @@
         "abbreviation": ""
     },
     "bunch": {
-        "name": "bunch",
-        "plural_name": "bunches",
+        "name": "punhado",
+        "plural_name": "punhados",
         "description": "",
         "abbreviation": ""
     },
@@ -135,6 +147,36 @@
     "pinch": {
         "name": "pitada",
         "plural_name": "pitadas",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sprig": {
+        "name": "ramo",
+        "plural_name": "ramos",
+        "description": "",
+        "abbreviation": ""
+    },
+    "slice": {
+        "name": "slice",
+        "plural_name": "slices",
+        "description": "",
+        "abbreviation": ""
+    },
+    "stalk": {
+        "name": "stalk",
+        "plural_name": "stalks",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sheet": {
+        "name": "sheet",
+        "plural_name": "sheets",
+        "description": "",
+        "abbreviation": ""
+    },
+    "drop": {
+        "name": "drop",
+        "plural_name": "drops",
         "description": "",
         "abbreviation": ""
     }

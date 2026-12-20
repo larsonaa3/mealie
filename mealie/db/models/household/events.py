@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, ForeignKey, String, orm
 from sqlalchemy.orm import Mapped, mapped_column
@@ -29,6 +29,8 @@ class GroupEventNotifierOptionsModel(SqlAlchemyBase, BaseMixins):
     data_import: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     mealplan_entry_created: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    mealplan_entry_updated: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    mealplan_entry_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     shopping_list_created: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     shopping_list_updated: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
@@ -46,6 +48,10 @@ class GroupEventNotifierOptionsModel(SqlAlchemyBase, BaseMixins):
     category_updated: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     category_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
+    label_created: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    label_updated: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    label_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
     @auto_init()
     def __init__(self, **_) -> None:
         pass
@@ -59,11 +65,9 @@ class GroupEventNotifierModel(SqlAlchemyBase, BaseMixins):
     enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     apprise_url: Mapped[str] = mapped_column(String, nullable=False)
 
-    group: Mapped[Optional["Group"]] = orm.relationship(
-        "Group", back_populates="group_event_notifiers", single_parent=True
-    )
+    group: Mapped[Group | None] = orm.relationship("Group", back_populates="group_event_notifiers", single_parent=True)
     group_id: Mapped[GUID | None] = mapped_column(GUID, ForeignKey("groups.id"), index=True)
-    household: Mapped[Optional["Household"]] = orm.relationship(
+    household: Mapped[Household | None] = orm.relationship(
         "Household", back_populates="group_event_notifiers", single_parent=True
     )
     household_id: Mapped[GUID | None] = mapped_column(GUID, ForeignKey("households.id"), index=True)

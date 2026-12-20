@@ -1,5 +1,4 @@
 from fastapi import APIRouter
-from recipe_scrapers import __version__ as recipe_scraper_version
 
 from mealie.core.release_checker import get_latest_version
 from mealie.core.settings.static import APP_VERSION
@@ -14,6 +13,7 @@ class AdminAboutController(BaseAdminController):
     @router.get("", response_model=AdminAboutInfo)
     def get_app_info(self):
         """Get general application information"""
+        from recipe_scrapers import __version__ as recipe_scraper_version
 
         settings = self.settings
 
@@ -29,13 +29,14 @@ class AdminAboutController(BaseAdminController):
             default_group=settings.DEFAULT_GROUP,
             default_household=settings.DEFAULT_HOUSEHOLD,
             allow_signup=settings.ALLOW_SIGNUP,
+            allow_password_login=settings.ALLOW_PASSWORD_LOGIN,
+            token_time=settings.TOKEN_TIME,
             build_id=settings.GIT_COMMIT_HASH,
             recipe_scraper_version=recipe_scraper_version.__version__,
             enable_oidc=settings.OIDC_AUTH_ENABLED,
             oidc_redirect=settings.OIDC_AUTO_REDIRECT,
             oidc_provider_name=settings.OIDC_PROVIDER_NAME,
-            enable_openai=settings.OPENAI_ENABLED,
-            enable_openai_image_services=settings.OPENAI_ENABLED and settings.OPENAI_ENABLE_IMAGE_SERVICES,
+            enable_reverse_proxy_auth=settings.REVERSE_PROXY_AUTH_READY,
         )
 
     @router.get("/statistics", response_model=AppStatistics)
@@ -56,8 +57,11 @@ class AdminAboutController(BaseAdminController):
         return CheckAppConfig(
             email_ready=settings.SMTP_ENABLE,
             ldap_ready=settings.LDAP_ENABLED,
+            ldap_disabled=not settings.LDAP_AUTH_ENABLED,
             base_url_set=settings.BASE_URL != "http://localhost:8080",
             is_up_to_date=APP_VERSION == "develop" or APP_VERSION == "nightly" or get_latest_version() == APP_VERSION,
             oidc_ready=settings.OIDC_READY,
-            enable_openai=settings.OPENAI_ENABLED,
+            oidc_disabled=not settings.OIDC_AUTH_ENABLED,
+            reverse_proxy_auth_ready=settings.REVERSE_PROXY_AUTH_READY,
+            reverse_proxy_auth_disabled=not settings.REVERSE_PROXY_AUTH_ENABLED,
         )

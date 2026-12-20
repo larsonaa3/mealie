@@ -1,22 +1,25 @@
+from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
+from pytest import MonkeyPatch
 
+from mealie.lang.locale_config import LocalePluralFoodHandling
 from mealie.schema.recipe.recipe_ingredient import (
-    IngredientFood,
-    IngredientUnit,
+    IngredientFoodOut,
+    IngredientUnitOut,
     RecipeIngredient,
 )
 
 
 @pytest.mark.parametrize(
-    ["quantity", "quantity_display_decimal", "quantity_display_fraction", "expect_plural_unit", "expect_plural_food"],
+    ["quantity", "quantity_display_decimal", "quantity_display_fraction", "expect_plural_unit"],
     [
-        [0, "", "", False, True],
-        [0.5, "0.5", "¹/₂", False, False],
-        [1, "1", "1", False, False],
-        [1.5, "1.5", "1 ¹/₂", True, True],
-        [2, "2", "2", True, True],
+        [0, "", "", False],
+        [0.5, "0.5", "¹/₂", False],
+        [1, "1", "1", False],
+        [1.5, "1.5", "1 ¹/₂", True],
+        [2, "2", "2", True],
     ],
 )
 @pytest.mark.parametrize(
@@ -29,7 +32,7 @@ from mealie.schema.recipe.recipe_ingredient import (
             "",
         ],
         [
-            IngredientUnit(
+            IngredientUnitOut(
                 id=uuid4(),
                 name="tablespoon",
                 plural_name=None,
@@ -43,7 +46,7 @@ from mealie.schema.recipe.recipe_ingredient import (
             "tablespoon",
         ],
         [
-            IngredientUnit(
+            IngredientUnitOut(
                 id=uuid4(),
                 name="tablespoon",
                 plural_name=None,
@@ -57,7 +60,7 @@ from mealie.schema.recipe.recipe_ingredient import (
             "tablespoon",
         ],
         [
-            IngredientUnit(
+            IngredientUnitOut(
                 id=uuid4(),
                 name="tablespoon",
                 plural_name=None,
@@ -71,7 +74,7 @@ from mealie.schema.recipe.recipe_ingredient import (
             "tbsp",
         ],
         [
-            IngredientUnit(
+            IngredientUnitOut(
                 id=uuid4(),
                 name="tablespoon",
                 plural_name=None,
@@ -85,7 +88,7 @@ from mealie.schema.recipe.recipe_ingredient import (
             "tbsp",
         ],
         [
-            IngredientUnit(
+            IngredientUnitOut(
                 id=uuid4(),
                 name="tablespoon",
                 plural_name="tablespoons",
@@ -99,7 +102,7 @@ from mealie.schema.recipe.recipe_ingredient import (
             "tablespoons",
         ],
         [
-            IngredientUnit(
+            IngredientUnitOut(
                 id=uuid4(),
                 name="tablespoon",
                 plural_name="tablespoons",
@@ -113,7 +116,7 @@ from mealie.schema.recipe.recipe_ingredient import (
             "tablespoons",
         ],
         [
-            IngredientUnit(
+            IngredientUnitOut(
                 id=uuid4(),
                 name="tablespoon",
                 plural_name="tablespoons",
@@ -127,7 +130,7 @@ from mealie.schema.recipe.recipe_ingredient import (
             "tbsps",
         ],
         [
-            IngredientUnit(
+            IngredientUnitOut(
                 id=uuid4(),
                 name="tablespoon",
                 plural_name="tablespoons",
@@ -146,66 +149,86 @@ from mealie.schema.recipe.recipe_ingredient import (
     ["food", "expected_food_singular_string", "expected_food_plural_string"],
     [
         [
-            IngredientFood(id=uuid4(), name="chopped onion", plural_name=None),
+            None,
+            "",
+            "",
+        ],
+        [
+            IngredientFoodOut(id=uuid4(), name="chopped onion", plural_name=None),
             "chopped onion",
             "chopped onion",
         ],
         [
-            IngredientFood(id=uuid4(), name="chopped onion", plural_name="chopped onions"),
+            IngredientFoodOut(id=uuid4(), name="chopped onion", plural_name="chopped onions"),
             "chopped onion",
             "chopped onions",
         ],
     ],
 )
-@pytest.mark.parametrize("note", ["very thin", ""])
-@pytest.mark.parametrize("use_food", [True, False])
+@pytest.mark.parametrize("note", ["very thin", "", None])
+@pytest.mark.parametrize(
+    "plural_handling",
+    [
+        LocalePluralFoodHandling.ALWAYS,
+        LocalePluralFoodHandling.NEVER,
+        LocalePluralFoodHandling.WITHOUT_UNIT,
+    ],
+)
 def test_ingredient_display(
     quantity: float | None,
     quantity_display_decimal: str,
     quantity_display_fraction: str,
-    unit: IngredientUnit | None,
-    food: IngredientFood,
-    note: str,
-    use_food: bool,
+    unit: IngredientUnitOut | None,
+    food: IngredientFoodOut | None,
+    note: str | None,
     expect_display_fraction: bool,
     expect_plural_unit: bool,
-    expect_plural_food: bool,
     expected_unit_singular_string: str,
     expected_unit_plural_string: str,
     expected_food_singular_string: str,
     expected_food_plural_string: str,
+    plural_handling: LocalePluralFoodHandling,
+    monkeypatch: MonkeyPatch,
 ):
+
+    mock_locale_cfg = MagicMock()
+    mock_locale_cfg.plural_food_handling = plural_handling
+    monkeypatch.setattr("mealie.schema.recipe.recipe_ingredient.get_locale_context", lambda: ("en-US", mock_locale_cfg))
+
+    # Calculate expect_plural_food based on plural_handling strategy
+    if quantity and quantity <= 1:
+        expect_plural_food = False
+    else:
+        match plural_handling:
+            case LocalePluralFoodHandling.NEVER:
+                expect_plural_food = False
+            case LocalePluralFoodHandling.WITHOUT_UNIT:
+                expect_plural_food = not (quantity and unit)
+            case LocalePluralFoodHandling.ALWAYS:
+                expect_plural_food = True
+            case _:
+                expect_plural_food = False
+
     expected_components = []
-    if use_food:
-        if expect_display_fraction:
-            expected_components.append(quantity_display_fraction)
+    if expect_display_fraction:
+        expected_components.append(quantity_display_fraction)
+    else:
+        expected_components.append(quantity_display_decimal)
+
+    if quantity:
+        if expect_plural_unit:
+            expected_components.append(expected_unit_plural_string)
         else:
-            expected_components.append(quantity_display_decimal)
+            expected_components.append(expected_unit_singular_string)
 
-        if quantity:
-            if expect_plural_unit:
-                expected_components.append(expected_unit_plural_string)
-            else:
-                expected_components.append(expected_unit_singular_string)
-
+    if food:
         if expect_plural_food:
             expected_components.append(expected_food_plural_string)
         else:
             expected_components.append(expected_food_singular_string)
 
-        expected_components.append(note)
-
-    else:
-        if quantity != 0 and quantity != 1:
-            if expect_display_fraction:
-                expected_components.append(quantity_display_fraction)
-            else:
-                expected_components.append(quantity_display_decimal)
-
-        expected_components.append(note)
+    expected_components.append(note or "")
 
     expected_display_value = " ".join(c for c in expected_components if c)
-    ingredient = RecipeIngredient(
-        quantity=quantity, unit=unit, food=food, note=note, use_food=use_food, disable_amount=not use_food
-    )
+    ingredient = RecipeIngredient(quantity=quantity, unit=unit, food=food, note=note)
     assert ingredient.display == expected_display_value

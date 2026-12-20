@@ -1,18 +1,22 @@
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: check-yaml
-        exclude: "mkdocs.yml"
+        exclude: (mkdocs.yml|pnpm-lock.yaml)
       - id: check-json
         exclude: (.vscode|.devcontainer)
       - id: check-toml
       - id: end-of-file-fixer
+        exclude: ^(tests/data/|docs/docs/news/surveys/)
       - id: trailing-whitespace
         exclude: ^tests/data/
   - repo: https://github.com/astral-sh/ruff-pre-commit
     # Ruff version.
-    rev: v0.11.8
+    rev: v0.17.3
     hooks:
-      - id: ruff
+        # Linter
+      - id: ruff-check
+        args: [ --fix ]
+        # Formatter
       - id: ruff-format

@@ -3,13 +3,13 @@
         "name": "cuillère à thé",
         "plural_name": "cuillères à thé",
         "description": "",
-        "abbreviation": "càc"
+        "abbreviation": "c. à t."
     },
     "tablespoon": {
         "name": "cuillère à soupe",
         "plural_name": "cuillères à soupe",
         "description": "",
-        "abbreviation": "càs"
+        "abbreviation": "c. à s."
     },
     "cup": {
         "name": "tasse",
@@ -18,10 +18,10 @@
         "abbreviation": "t"
     },
     "fluid-ounce": {
-        "name": "once fluide",
+        "name": "once liquide",
         "plural_name": "onces liquides",
         "description": "",
-        "abbreviation": "fl oz"
+        "abbreviation": "oz liq."
     },
     "pint": {
         "name": "pinte",
@@ -47,6 +47,18 @@
         "description": "",
         "abbreviation": "ml"
     },
+    "centiliter": {
+        "name": "centilitre",
+        "plural_name": "centilitres",
+        "description": "",
+        "abbreviation": "cl"
+    },
+    "deciliter": {
+        "name": "décilitre",
+        "plural_name": "décilitres",
+        "description": "",
+        "abbreviation": "dl"
+    },
     "liter": {
         "name": "litre",
         "plural_name": "litres",
@@ -58,7 +70,7 @@
         "plural_name": "livres",
         "description": "",
         "abbreviation": "lb",
-        "plural_abbreviation": "lbs"
+        "plural_abbreviation": "lb"
     },
     "ounce": {
         "name": "once",
@@ -85,14 +97,14 @@
         "abbreviation": "mg"
     },
     "splash": {
-        "name": "éclaboussure",
+        "name": "goutte",
         "plural_name": "gouttes",
         "description": "",
         "abbreviation": ""
     },
     "dash": {
         "name": "trait",
-        "plural_name": "gouttes",
+        "plural_name": "traits",
         "description": "",
         "abbreviation": ""
     },
@@ -135,6 +147,36 @@
     "pinch": {
         "name": "pincée",
         "plural_name": "pincées",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sprig": {
+        "name": "brin",
+        "plural_name": "brins",
+        "description": "",
+        "abbreviation": ""
+    },
+    "slice": {
+        "name": "slice",
+        "plural_name": "slices",
+        "description": "",
+        "abbreviation": ""
+    },
+    "stalk": {
+        "name": "stalk",
+        "plural_name": "stalks",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sheet": {
+        "name": "sheet",
+        "plural_name": "sheets",
+        "description": "",
+        "abbreviation": ""
+    },
+    "drop": {
+        "name": "drop",
+        "plural_name": "drops",
         "description": "",
         "abbreviation": ""
     }

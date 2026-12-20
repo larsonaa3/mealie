@@ -5,10 +5,13 @@ from sqlalchemy.orm.interfaces import LoaderOption
 from mealie.db.models.household.household import Household
 from mealie.db.models.household.preferences import HouseholdPreferencesModel
 from mealie.schema._mealie import MealieModel
+from mealie.schema._mealie.mealie_model import MealieOutModel
 
 
-class UpdateHouseholdPreferences(MealieModel):
+class HouseholdPreferencesUpdate(MealieModel):
     private_household: bool = True
+    show_announcements: bool = True
+
     lock_recipe_edits_from_other_households: bool = True
     first_day_of_week: int = 0
 
@@ -18,17 +21,16 @@ class UpdateHouseholdPreferences(MealieModel):
     recipe_show_assets: bool = False
     recipe_landscape_view: bool = False
     recipe_disable_comments: bool = False
-    recipe_disable_amount: bool = True
 
 
-class CreateHouseholdPreferences(UpdateHouseholdPreferences): ...
+class HouseholdPreferencesCreate(HouseholdPreferencesUpdate): ...
 
 
-class SaveHouseholdPreferences(UpdateHouseholdPreferences):
+class HouseholdPreferencesSave(HouseholdPreferencesUpdate):
     household_id: UUID4
 
 
-class ReadHouseholdPreferences(CreateHouseholdPreferences):
+class HouseholdPreferencesOut(HouseholdPreferencesCreate, MealieOutModel):
     id: UUID4
     model_config = ConfigDict(from_attributes=True)
 

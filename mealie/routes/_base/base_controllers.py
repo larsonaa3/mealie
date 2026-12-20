@@ -17,20 +17,21 @@ from mealie.core.root_logger import get_logger
 from mealie.core.settings.directories import AppDirectories
 from mealie.core.settings.settings import AppSettings
 from mealie.db.db_setup import generate_session
-from mealie.lang import local_provider
+from mealie.lang import get_locale_config, get_locale_provider
+from mealie.lang.locale_config import LocaleConfig
 from mealie.lang.providers import Translator
 from mealie.repos._utils import NOT_SET, NotSet
 from mealie.repos.all_repositories import AllRepositories, get_repositories
-from mealie.routes._base.checks import OperationChecks
-from mealie.schema.household.household import HouseholdInDB
-from mealie.schema.user.user import GroupInDB, PrivateUser
+from mealie.schema.household.household import HouseholdOut
+from mealie.schema.user.user import GroupOut, PrivateUser
 from mealie.services.event_bus_service.event_bus_service import EventBusService
 from mealie.services.event_bus_service.event_types import EventDocumentDataBase, EventTypes
 
 
 class _BaseController(ABC):  # noqa: B024
     session: Session = Depends(generate_session)
-    translator: Translator = Depends(local_provider)
+    translator: Translator = Depends(get_locale_provider)
+    locale_config: LocaleConfig = Depends(get_locale_config)
 
     _repos: AllRepositories | None = None
     _logger: Logger | None = None
@@ -39,7 +40,7 @@ class _BaseController(ABC):  # noqa: B024
 
     @property
     def t(self):
-        return self.translator.t if self.translator else local_provider().t
+        return self.translator.t if self.translator else get_locale_provider().t
 
     @property
     def repos(self):
@@ -91,13 +92,13 @@ class BasePublicGroupExploreController(BasePublicController):
     Base class for all controllers that are public and explore group data.
     """
 
-    group: GroupInDB = Depends(get_public_group)
+    group: GroupOut = Depends(get_public_group)
 
     @property
     def group_id(self) -> UUID4 | None | NotSet:
         return self.group.id
 
-    def get_public_household(self, household_slug_or_id: str | UUID4) -> HouseholdInDB:
+    def get_public_household(self, household_slug_or_id: str | UUID4) -> HouseholdOut:
         household = self.repos.households.get_by_slug_or_id(household_slug_or_id)
         if not household or household.preferences.private_household:
             raise HTTPException(404, "household not found")
@@ -136,10 +137,7 @@ class BaseUserController(_BaseController):
 
     user: PrivateUser = Depends(get_current_user)
     integration_id: str = Depends(get_integration_id)
-    translator: Translator = Depends(local_provider)
-
-    # Manual Cache
-    _checks: OperationChecks
+    translator: Translator = Depends(get_locale_provider)
 
     def registered_exceptions(self, ex: type[Exception]) -> str:
         registered = {
@@ -156,18 +154,12 @@ class BaseUserController(_BaseController):
         return self.user.household_id
 
     @property
-    def group(self) -> GroupInDB:
+    def group(self) -> GroupOut:
         return self.repos.groups.get_one(self.group_id)
 
     @property
-    def household(self) -> HouseholdInDB:
+    def household(self) -> HouseholdOut:
         return self.repos.households.get_one(self.household_id)
-
-    @property
-    def checks(self) -> OperationChecks:
-        if not self._checks:
-            self._checks = OperationChecks(self.user)
-        return self._checks
 
 
 class BaseAdminController(BaseUserController):

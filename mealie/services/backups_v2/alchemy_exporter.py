@@ -56,8 +56,21 @@ class AlchemyExporter(BaseService):
     engine: base.Engine
     meta: MetaData
 
-    look_for_datetime = {"created_at", "update_at", "date_updated", "timestamp", "expires_at", "locked_at", "last_made"}
-    look_for_date = {"date_added", "date"}
+    look_for_datetime = {
+        "created_at",
+        "update_at",
+        "date_updated",
+        "timestamp",
+        "expires_at",
+        "locked_at",
+        "last_made",
+        "completed_date",
+        "tokens_valid_after",
+    }
+    """Column names restored back into datetimes. Anything stored as a `NaiveDateTime` and missing
+    here comes back from a backup as a string; `test_every_datetime_column_survives_a_backup` guards
+    against forgetting to add one."""
+    look_for_date = {"date_added", "date", "end_date"}
     look_for_time = {"scheduled_time"}
 
     class DateTimeParser(BaseModel):
@@ -181,7 +194,7 @@ class AlchemyExporter(BaseService):
 
             result = {
                 table.name: [dict(row) for row in connection.execute(table.select()).mappings()]
-                for table in self.meta.sorted_tables
+                for table in self.meta.tables.values()
             }
 
         return jsonable_encoder(result)
@@ -239,16 +252,22 @@ class AlchemyExporter(BaseService):
                     )
                     connection.execute(text(dedent(sql)))
 
+        # Dispose this exporter's engine to release connections back to the database.
+        # This prevents connection pool exhaustion when init_db.main() needs connections.
+        self.engine.dispose()
+
         # Re-init database to finish migrations
         init_db.main()
 
     def drop_all(self) -> None:
         """Drops all data from the database"""
-        from sqlalchemy.engine.reflection import Inspector
+        from sqlalchemy import inspect
         from sqlalchemy.schema import DropConstraint, DropTable, MetaData, Table
 
         with self.engine.begin() as connection:
-            inspector = Inspector.from_engine(self.engine)
+            # Inspect the open connection, not the engine: inspecting the engine checks out a
+            # second connection that is only released when the inspector is garbage collected.
+            inspector = inspect(connection)
 
             # We need to re-create a minimal metadata with only the required things to
             # successfully emit drop constraints and tables commands for postgres (based

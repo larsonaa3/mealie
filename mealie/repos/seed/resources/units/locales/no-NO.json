@@ -19,19 +19,19 @@
     },
     "fluid-ounce": {
         "name": "væskeunse",
-        "plural_name": "flytende unser",
+        "plural_name": "væskeunser",
         "description": "",
         "abbreviation": "fl oz"
     },
     "pint": {
         "name": "pint",
-        "plural_name": "pint",
+        "plural_name": "pints",
         "description": "",
         "abbreviation": "pt"
     },
     "quart": {
         "name": "kvart",
-        "plural_name": "kvart",
+        "plural_name": "quarts",
         "description": "",
         "abbreviation": "qt"
     },
@@ -46,6 +46,18 @@
         "plural_name": "milliliter",
         "description": "",
         "abbreviation": "ml"
+    },
+    "centiliter": {
+        "name": "centiliter",
+        "plural_name": "centiliter",
+        "description": "",
+        "abbreviation": "cl"
+    },
+    "deciliter": {
+        "name": "deciliter",
+        "plural_name": "deciliters",
+        "description": "",
+        "abbreviation": "dl"
     },
     "liter": {
         "name": "liter",
@@ -62,7 +74,7 @@
     },
     "ounce": {
         "name": "unse",
-        "plural_name": "ounces\nunser",
+        "plural_name": "unser",
         "description": "",
         "abbreviation": "oz"
     },
@@ -73,8 +85,8 @@
         "abbreviation": "g"
     },
     "kilogram": {
-        "name": "kilogram",
-        "plural_name": "kilogram",
+        "name": "kilo",
+        "plural_name": "kilo",
         "description": "",
         "abbreviation": "kg"
     },
@@ -91,8 +103,8 @@
         "abbreviation": ""
     },
     "dash": {
-        "name": "klype",
-        "plural_name": "klyper",
+        "name": "dæsj",
+        "plural_name": "små dæsjer",
         "description": "",
         "abbreviation": ""
     },
@@ -121,8 +133,8 @@
         "abbreviation": ""
     },
     "bunch": {
-        "name": "haug",
-        "plural_name": "hauger",
+        "name": "bunt",
+        "plural_name": "bunter",
         "description": "",
         "abbreviation": ""
     },
@@ -135,6 +147,36 @@
     "pinch": {
         "name": "klype",
         "plural_name": "klyper",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sprig": {
+        "name": "kvist",
+        "plural_name": "kvister",
+        "description": "",
+        "abbreviation": ""
+    },
+    "slice": {
+        "name": "slice",
+        "plural_name": "slices",
+        "description": "",
+        "abbreviation": ""
+    },
+    "stalk": {
+        "name": "stalk",
+        "plural_name": "stalks",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sheet": {
+        "name": "sheet",
+        "plural_name": "sheets",
+        "description": "",
+        "abbreviation": ""
+    },
+    "drop": {
+        "name": "drop",
+        "plural_name": "drops",
         "description": "",
         "abbreviation": ""
     }

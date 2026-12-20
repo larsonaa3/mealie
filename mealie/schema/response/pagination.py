@@ -1,22 +1,20 @@
 import enum
-from typing import Annotated, Any, Generic, TypeVar
+from typing import Annotated, Any
 from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 
 from humps import camelize
-from pydantic import UUID4, BaseModel, Field, field_validator
+from pydantic import UUID4, BaseModel, ConfigDict, Field, field_validator
 from pydantic_core.core_schema import ValidationInfo
 
 from mealie.schema._mealie import MealieModel
 
-DataT = TypeVar("DataT", bound=BaseModel)
 
-
-class OrderDirection(str, enum.Enum):
+class OrderDirection(enum.StrEnum):
     asc = "asc"
     desc = "desc"
 
 
-class OrderByNullPosition(str, enum.Enum):
+class OrderByNullPosition(enum.StrEnum):
     first = "first"
     last = "last"
 
@@ -50,7 +48,10 @@ class PaginationQuery(RequestQuery):
     per_page: int = 50
 
 
-class PaginationBase(BaseModel, Generic[DataT]):
+class PaginationBase[DataT: BaseModel](BaseModel):
+    # always a response, so the generated types mark defaulted fields as required (see MealieOutModel)
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     page: int = 1
     per_page: int = 10
     total: int = 0

@@ -1,692 +1,2420 @@
 {
-	"acorn-squash": {
-		"name": "žaluďová tekvica"
-	},
-	"alfalfa-sprouts": {
-		"name": "klíčky lucerny"
-	},
-	"anchovies": {
-		"name": "sardely"
-	},
-	"apples": {
-		"name": "jablko",
-		"plural_name": "jablká"
-	},
-	"artichoke": {
-		"name": "artičoka"
-	},
-	"arugula": {
-		"name": "rukola"
-	},
-	"asparagus": {
-		"name": "špargľa"
-	},
-	"avocado": {
-		"name": "avokádo",
-		"plural_name": "avokádo"
-	},
-	"bacon": {
-		"name": "slanina"
-	},
-	"baking-powder": {
-		"name": "prášok do pečiva"
-	},
-	"baking-soda": {
-		"name": "sóda bikarbóna"
-	},
-	"baking-sugar": {
-		"name": "kryštálový cukor"
-	},
-	"bar-sugar": {
-		"name": "kryštálový cukor"
-	},
-	"basil": {
-		"name": "bazalka"
-	},
-	"beans": {
-		"name": "fazuľa"
-	},
-	"bell-peppers": {
-		"name": "paprika",
-		"plural_name": "paprika"
-	},
-	"blackberries": {
-		"name": "černice"
-	},
-	"bok-choy": {
-		"name": "kapusta bok choy"
-	},
-	"brassicas": {
-		"name": "hlúboviny"
-	},
-	"bread": {
-		"name": "chlieb"
-	},
-	"breadfruit": {
-		"name": "chlebovník"
-	},
-	"broccoflower": {
-		"name": "brokolica romanecso"
-	},
-	"broccoli": {
-		"name": "brokolica"
-	},
-	"broccoli-rabe": {
-		"name": "brokolica rabe"
-	},
-	"broccolini": {
-		"name": "baby brokolica"
-	},
-	"brown-sugar": {
-		"name": "hnedý cukor"
-	},
-	"brussels-sprouts": {
-		"name": "ružičkový kel"
-	},
-	"butter": {
-		"name": "maslo"
-	},
-	"butternut-pumpkin": {
-		"name": "maslová tekvica"
-	},
-	"butternut-squash": {
-		"name": "maslová tekvica"
-	},
-	"cabbage": {
-		"name": "kapusta",
-		"plural_name": "kapusta"
-	},
-	"cactus-edible": {
-		"name": "kaktus, jedlý"
-	},
-	"calabrese": {
-		"name": "brokolica calabrese"
-	},
-	"cane-sugar": {
-		"name": "trstinový cukor"
-	},
-	"cannabis": {
-		"name": "konope"
-	},
-	"capsicum": {
-		"name": "paprika"
-	},
-	"caraway": {
-		"name": "rasca"
-	},
-	"carrot": {
-		"name": "mrkva",
-		"plural_name": "mrkva"
-	},
-	"caster-sugar": {
-		"name": "práškový cukor"
-	},
-	"castor-sugar": {
-		"name": "práškový cukor"
-	},
-	"catfish": {
-		"name": "sumec"
-	},
-	"cauliflower": {
-		"name": "karfiol",
-		"plural_name": "karfiol"
-	},
-	"cayenne-pepper": {
-		"name": "kajenské korenie"
-	},
-	"celeriac": {
-		"name": "zeler"
-	},
-	"celery": {
-		"name": "zeler"
-	},
-	"cereal-grains": {
-		"name": "obilné zrná"
-	},
-	"chard": {
-		"name": "mangold"
-	},
-	"cheese": {
-		"name": "syr"
-	},
-	"chicory": {
-		"name": "čakanka"
-	},
-	"chilli-peppers": {
-		"name": "čili papričky",
-		"plural_name": "čili papričky"
-	},
-	"chinese-leaves": {
-		"name": "čínska kapusta"
-	},
-	"chives": {
-		"name": "pažítka"
-	},
-	"chocolate": {
-		"name": "čokoláda"
-	},
-	"cilantro": {
-		"name": "koriander"
-	},
-	"cinnamon": {
-		"name": "škorica"
-	},
-	"clarified-butter": {
-		"name": "prepustené maslo (ghee)"
-	},
-	"coconut": {
-		"name": "kokos",
-		"plural_name": "kokosy"
-	},
-	"coconut-milk": {
-		"name": "kokosové mlieko"
-	},
-	"cod": {
-		"name": "treska"
-	},
-	"coffee": {
-		"name": "káva"
-	},
-	"collard-greens": {
-		"name": "listový kel"
-	},
-	"confectioners-sugar": {
-		"name": "cukrársky cukor"
-	},
-	"coriander": {
-		"name": "koriander"
-	},
-	"corn": {
-		"name": "kukurica",
-		"plural_name": "kukurice"
-	},
-	"corn-syrup": {
-		"name": "kukuričný sirup"
-	},
-	"cottonseed-oil": {
-		"name": "bavlníkový olej"
-	},
-	"courgette": {
-		"name": "cuketa"
-	},
-	"cream-of-tartar": {
-		"name": "kyslý vínan draselný"
-	},
-	"cucumber": {
-		"name": "uhorka",
-		"plural_name": "uhorky"
-	},
-	"cumin": {
-		"name": "rasca"
-	},
-	"daikon": {
-		"name": "reďkovka biela dlhá",
-		"plural_name": "reďkovky biele dlhé"
-	},
-	"dairy-products-and-dairy-substitutes": {
-		"name": "mliečne výrobky a mliečne náhrady"
-	},
-	"dandelion": {
-		"name": "púpava"
-	},
-	"demerara-sugar": {
-		"name": "žltohnedý cukok (demerara)"
-	},
-	"dough": {
-		"name": "cesto"
-	},
-	"edible-cactus": {
-		"name": "jedlý kaktus"
-	},
-	"eggplant": {
-		"name": "baklažán",
-		"plural_name": "baklažány"
-	},
-	"eggs": {
-		"name": "vajce",
-		"plural_name": "vajcia"
-	},
-	"endive": {
-		"name": "čakanka",
-		"plural_name": "čakanky"
-	},
-	"fats": {
-		"name": "tuky"
-	},
-	"fava-beans": {
-		"name": "bôb konský"
-	},
-	"fiddlehead": {
-		"name": "papraď fiddlehead"
-	},
-	"fiddlehead-fern": {
-		"name": "papraď fiddlehead",
-		"plural_name": "papraď fiddlehead"
-	},
-	"fish": {
-		"name": "ryba"
-	},
-	"five-spice-powder": {
-		"name": "prášok z piatich korenín"
-	},
-	"flour": {
-		"name": "múka"
-	},
-	"frisee": {
-		"name": "čakanka frisée"
-	},
-	"fructose": {
-		"name": "fruktóza"
-	},
-	"fruit": {
-		"name": "ovocie"
-	},
-	"fruit-sugar": {
-		"name": "ovocný cukor"
-	},
-	"ful": {
-		"name": "ful medames"
-	},
-	"garam-masala": {
-		"name": "garam masala"
-	},
-	"garlic": {
-		"name": "cesnak",
-		"plural_name": "cesnaky"
-	},
-	"gem-squash": {
-		"name": "drahokamová tekvica"
-	},
-	"ghee": {
-		"name": "ghee"
-	},
-	"giblets": {
-		"name": "droby"
-	},
-	"ginger": {
-		"name": "zázvor"
-	},
-	"grains": {
-		"name": "zrná"
-	},
-	"granulated-sugar": {
-		"name": "kryštálový cukor"
-	},
-	"grape-seed-oil": {
-		"name": "olej z hroznových jadierok"
-	},
-	"green-onion": {
-		"name": "jarná cibuľka",
-		"plural_name": "jarné cibuľky"
-	},
-	"heart-of-palm": {
-		"name": "palmové srdce",
-		"plural_name": "palmové srdcia"
-	},
-	"hemp": {
-		"name": "konope"
-	},
-	"herbs": {
-		"name": "bylinky"
-	},
-	"honey": {
-		"name": "med"
-	},
-	"isomalt": {
-		"name": "izomalt"
-	},
-	"jackfruit": {
-		"name": "chlebovník jackfruit",
-		"plural_name": "chlebovníky jackfruit"
-	},
-	"jaggery": {
-		"name": "palmový cukor"
-	},
-	"jams": {
-		"name": "džemy"
-	},
-	"jellies": {
-		"name": "želé"
-	},
-	"jerusalem-artichoke": {
-		"name": "slnečnica topinambur"
-	},
-	"jicama": {
-		"name": "jicama"
-	},
-	"kale": {
-		"name": "zimná kapusta"
-	},
-	"kohlrabi": {
-		"name": "kaleráb"
-	},
-	"kumara": {
-		"name": "kumara"
-	},
-	"leavening-agents": {
-		"name": "kypriace prostriedky"
-	},
-	"leek": {
-		"name": "pór",
-		"plural_name": "póry"
-	},
-	"legumes": {
-		"name": "strukoviny"
-	},
-	"lemongrass": {
-		"name": "citrónová tráva"
-	},
-	"lentils": {
-		"name": "šošovica"
-	},
-	"lettuce": {
-		"name": "šalát"
-	},
-	"liver": {
-		"name": "pečienka",
-		"plural_name": "pečienka"
-	},
-	"maize": {
-		"name": "kukurica"
-	},
-	"maple-syrup": {
-		"name": "javorový sirup"
-	},
-	"meat": {
-		"name": "mäso"
-	},
-	"milk": {
-		"name": "mlieko"
-	},
-	"mortadella": {
-		"name": "mortadella"
-	},
-	"mushroom": {
-		"name": "huba",
-		"plural_name": "huby"
-	},
-	"mussels": {
-		"name": "mušle"
-	},
-	"nanaimo-bar-mix": {
-		"name": "zmes rezov nanaimo"
-	},
-	"nori": {
-		"name": "morské riasy nori"
-	},
-	"nutmeg": {
-		"name": "muškátový oriešok"
-	},
-	"nutritional-yeast-flakes": {
-		"name": "výživové kvasinkové vločky"
-	},
-	"nuts": {
-		"name": "orechy"
-	},
-	"octopuses": {
-		"name": "chobotnica",
-		"plural_name": "chobotnice"
-	},
-	"oils": {
-		"name": "oleje"
-	},
-	"okra": {
-		"name": "ibištek jedlý"
-	},
-	"olive": {
-		"name": "oliva"
-	},
-	"olive-oil": {
-		"name": "olivový olej"
-	},
-	"onion": {
-		"name": "cibuľa"
-	},
-	"onion-family": {
-		"name": "rodina cibúľ"
-	},
-	"orange-blossom-water": {
-		"name": "voda z citrónovníka"
-	},
-	"oranges": {
-		"name": "pomaranč",
-		"plural_name": "pomaranče"
-	},
-	"oregano": {
-		"name": "oregano"
-	},
-	"oysters": {
-		"name": "ustrice"
-	},
-	"panch-puran": {
-		"name": "panch phoron (zmes semien)"
-	},
-	"paprika": {
-		"name": "paprika"
-	},
-	"parsley": {
-		"name": "petržlen"
-	},
-	"parsnip": {
-		"name": "paštrnák",
-		"plural_name": "paštrnáky"
-	},
-	"pear": {
-		"name": "hruška",
-		"plural_name": "hrušky"
-	},
-	"peas": {
-		"name": "hrášok"
-	},
-	"pepper": {
-		"name": "čierne korenie",
-		"plural_name": "čierne korenie"
-	},
-	"pineapple": {
-		"name": "ananás",
-		"plural_name": "ananásy"
-	},
-	"plantain": {
-		"name": "plantain (zeleninový banán)",
-		"plural_name": "plantainy (zeleninové banány)"
-	},
-	"poppy-seeds": {
-		"name": "mak"
-	},
-	"potato": {
-		"name": "zemiak",
-		"plural_name": "zemiaky"
-	},
-	"poultry": {
-		"name": "hydina"
-	},
-	"powdered-sugar": {
-		"name": "práškový cukor"
-	},
-	"pumpkin": {
-		"name": "tekvica",
-		"plural_name": "tekvice"
-	},
-	"pumpkin-seeds": {
-		"name": "tekvicové semienka"
-	},
-	"radish": {
-		"name": "reďkovka",
-		"plural_name": "reďkovky"
-	},
-	"raw-sugar": {
-		"name": "surový cukor"
-	},
-	"refined-sugar": {
-		"name": "rafinovaný cukor"
-	},
-	"rice": {
-		"name": "ryža"
-	},
-	"rice-flour": {
-		"name": "ryžová múka"
-	},
-	"rock-sugar": {
-		"name": "kamenný cukor"
-	},
-	"rum": {
-		"name": "rum"
-	},
-	"salmon": {
-		"name": "losos"
-	},
-	"salt": {
-		"name": "soľ"
-	},
-	"salt-cod": {
-		"name": "slaná treska"
-	},
-	"scallion": {
-		"name": "pór",
-		"plural_name": "póry"
-	},
-	"seafood": {
-		"name": "morské plody"
-	},
-	"seeds": {
-		"name": "semená"
-	},
-	"sesame-seeds": {
-		"name": "sezamové semienka"
-	},
-	"shallot": {
-		"name": "šalotka",
-		"plural_name": "šalotky"
-	},
-	"skate": {
-		"name": "raja"
-	},
-	"soda": {
-		"name": "sóda"
-	},
-	"soda-baking": {
-		"name": "sóda na pečenie"
-	},
-	"soybean": {
-		"name": "sója"
-	},
-	"spaghetti-squash": {
-		"name": "tekvica obyčajná",
-		"plural_name": "tekvice obyčajné"
-	},
-	"speck": {
-		"name": "smietka"
-	},
-	"spices": {
-		"name": "korenie"
-	},
-	"spinach": {
-		"name": "špenát"
-	},
-	"spring-onion": {
-		"name": "jarná cibuľka",
-		"plural_name": "jarné cibuľky"
-	},
-	"squash": {
-		"name": "tekvica",
-		"plural_name": "tekvice"
-	},
-	"squash-family": {
-		"name": "rodina tekvíc"
-	},
-	"stockfish": {
-		"name": "sušená treska"
-	},
-	"sugar": {
-		"name": "cukor"
-	},
-	"sunchoke": {
-		"name": "slnečnica hľuznatá",
-		"plural_name": "slnečnice hľuznaté"
-	},
-	"sunflower-seeds": {
-		"name": "semená slnečnice"
-	},
-	"superfine-sugar": {
-		"name": "superjemný cukor"
-	},
-	"sweet-potato": {
-		"name": "batát",
-		"plural_name": "batáty"
-	},
-	"sweetcorn": {
-		"name": "sladká kukurica",
-		"plural_name": "sladké kukurice"
-	},
-	"sweeteners": {
-		"name": "sladidlá"
-	},
-	"tahini": {
-		"name": "tahini"
-	},
-	"taro": {
-		"name": "kolokázia jedlá (Taro)",
-		"plural_name": "kolokázie jedlé (Taro)"
-	},
-	"teff": {
-		"name": "teff - milička abesínska"
-	},
-	"tomato": {
-		"name": "paradajka",
-		"plural_name": "paradajky"
-	},
-	"trout": {
-		"name": "pstruh"
-	},
-	"tubers": {
-		"name": "hľuza",
-		"plural_name": "hľuzy"
-	},
-	"tuna": {
-		"name": "tuniak"
-	},
-	"turbanado-sugar": {
-		"name": "cukor turbanado"
-	},
-	"turnip": {
-		"name": "okrúhlica",
-		"plural_name": "okrúhlice"
-	},
-	"unrefined-sugar": {
-		"name": "nerafinovaný cukor"
-	},
-	"vanilla": {
-		"name": "vanilka"
-	},
-	"vegetables": {
-		"name": "zelenina"
-	},
-	"watercress": {
-		"name": "žerucha"
-	},
-	"watermelon": {
-		"name": "melón",
-		"plural_name": "vodný melón"
-	},
-	"white-mushroom": {
-		"name": "šampiňón",
-		"plural_name": "šampiňóny"
-	},
-	"white-sugar": {
-		"name": "biely cukor"
-	},
-	"xanthan-gum": {
-		"name": "xantánová guma"
-	},
-	"yam": {
-		"name": "jam",
-		"plural_name": "jamy"
-	},
-	"yeast": {
-		"name": "kvasnice"
-	},
-	"zucchini": {
-		"name": "cuketa",
-		"plural_name": "cukety"
-	}
+  "produce": {
+    "name": "Ovocie a zelenina",
+    "foods": {
+      "garlic": {
+        "name": "cesnak",
+        "plural_name": ""
+      },
+      "onion": {
+        "name": "cibuľa",
+        "plural_name": "cibule"
+      },
+      "bell pepper": {
+        "name": "sladká paprika",
+        "plural_name": "sladké papriky"
+      },
+      "carrot": {
+        "name": "mrkva",
+        "plural_name": "mrkvy"
+      },
+      "scallion": {
+        "name": "jarná cibuľka",
+        "plural_name": "jarné cibuľky"
+      },
+      "zucchini": {
+        "name": "cuketa",
+        "plural_name": "cukety"
+      },
+      "potato": {
+        "name": "zemiak",
+        "plural_name": "zemiaky"
+      },
+      "red onion": {
+        "name": "červená cibuľa",
+        "plural_name": "červené cibule"
+      },
+      "yellow onion": {
+        "name": "žltá cibuľa",
+        "plural_name": "žlté cibule"
+      },
+      "celery": {
+        "name": "zeler",
+        "plural_name": ""
+      },
+      "jalapeño": {
+        "name": "jalapeño",
+        "plural_name": "jalapeño"
+      },
+      "avocado": {
+        "name": "avokádo",
+        "plural_name": "avokáda"
+      },
+      "shallot": {
+        "name": "šalotka",
+        "plural_name": "šalotky"
+      },
+      "cherry tomato": {
+        "name": "cherry paradajka",
+        "plural_name": "cherry paradajky"
+      },
+      "cucumber": {
+        "name": "uhorka",
+        "plural_name": "uhorky"
+      },
+      "spinach": {
+        "name": "špenát",
+        "plural_name": ""
+      },
+      "sweet corn": {
+        "name": "cukrová kukurica",
+        "plural_name": ""
+      },
+      "chile pepper": {
+        "name": "čili paprička",
+        "plural_name": "čili papričky"
+      },
+      "sweet potato": {
+        "name": "batat",
+        "plural_name": "bataty"
+      },
+      "broccoli": {
+        "name": "brokolica",
+        "plural_name": ""
+      },
+      "heart of palm": {
+        "name": "srdce palmy",
+        "plural_name": "palmové srdce"
+      },
+      "pumpkin": {
+        "name": "tekvica",
+        "plural_name": "tekvice"
+      },
+      "cauliflower": {
+        "name": "karfiol",
+        "plural_name": ""
+      },
+      "cabbage": {
+        "name": "kapusta",
+        "plural_name": "kapusty"
+      },
+      "asparagus": {
+        "name": "špargľa",
+        "plural_name": ""
+      },
+      "kale": {
+        "name": "kučeravý kel",
+        "plural_name": ""
+      },
+      "arugula": {
+        "name": "list rukoly",
+        "plural_name": ""
+      },
+      "leek": {
+        "name": "pór",
+        "plural_name": "póry"
+      },
+      "eggplant": {
+        "name": "baklažán",
+        "plural_name": "baklažány"
+      },
+      "lettuce": {
+        "name": "šalát",
+        "plural_name": ""
+      },
+      "butternut squash": {
+        "name": "maslová tekvica",
+        "plural_name": "maslové tekvice"
+      },
+      "romaine lettuce": {
+        "name": "rímsky šalát",
+        "plural_name": ""
+      },
+      "beetroot": {
+        "name": "cvikla",
+        "plural_name": "cvikly"
+      },
+      "brussels sprout": {
+        "name": "ružičkový kel",
+        "plural_name": "ružičkové kely"
+      },
+      "fennel": {
+        "name": "fenikel",
+        "plural_name": ""
+      },
+      "sun dried tomato": {
+        "name": "sušená paradajka",
+        "plural_name": "sušené paradajky"
+      },
+      "radish": {
+        "name": "reďkovka",
+        "plural_name": "reďkovky"
+      },
+      "red cabbage": {
+        "name": "červená kapusta",
+        "plural_name": "červené kapusty"
+      },
+      "artichoke": {
+        "name": "artičok",
+        "plural_name": "artičoky"
+      },
+      "parsnip": {
+        "name": "paštrnák",
+        "plural_name": "paštrnáky"
+      },
+      "poblano pepper": {
+        "name": "poblano paprika",
+        "plural_name": "poblano papriky"
+      },
+      "green tomato": {
+        "name": "zelená paradajka",
+        "plural_name": "zelené paradajky"
+      },
+      "horseradish": {
+        "name": "chren",
+        "plural_name": ""
+      },
+      "chard": {
+        "name": "mangold",
+        "plural_name": ""
+      },
+      "spaghetti squash": {
+        "name": "špagetová tekvica",
+        "plural_name": "špagetové tekvice"
+      },
+      "napa cabbage": {
+        "name": "čínska kapusta",
+        "plural_name": "čínske kapusty"
+      },
+      "celeriac": {
+        "name": "zeler",
+        "plural_name": ""
+      },
+      "turnip": {
+        "name": "repa",
+        "plural_name": "repy"
+      },
+      "bok choy": {
+        "name": "pak choi",
+        "plural_name": ""
+      },
+      "okra": {
+        "name": "ibištek",
+        "plural_name": ""
+      },
+      "radicchio": {
+        "name": "čakanka",
+        "plural_name": ""
+      },
+      "plantain": {
+        "name": "zeleninový banán",
+        "plural_name": "zeleninové banány"
+      },
+      "collard greens": {
+        "name": "kelové listy",
+        "plural_name": ""
+      },
+      "baby corn": {
+        "name": "mladá kukurica",
+        "plural_name": ""
+      },
+      "broccoli rabe": {
+        "name": "rapini",
+        "plural_name": ""
+      },
+      "tomato": {
+        "name": "paradajka",
+        "plural_name": "paradajky"
+      },
+      "lemon": {
+        "name": "citrón",
+        "plural_name": "citróny"
+      },
+      "lime": {
+        "name": "limetka",
+        "plural_name": "limetky"
+      },
+      "apple": {
+        "name": "jablko",
+        "plural_name": "jablká"
+      },
+      "banana": {
+        "name": "banán",
+        "plural_name": "banány"
+      },
+      "orange": {
+        "name": "pomaranč",
+        "plural_name": "pomaranče"
+      },
+      "raisin": {
+        "name": "hrozienko",
+        "plural_name": "hrozienka"
+      },
+      "pineapple": {
+        "name": "ananás",
+        "plural_name": "ananásy"
+      },
+      "mango": {
+        "name": "mango",
+        "plural_name": "mangá"
+      },
+      "peach": {
+        "name": "broskyňa",
+        "plural_name": "broskyne"
+      },
+      "date": {
+        "name": "datľa",
+        "plural_name": "datle"
+      },
+      "coconut": {
+        "name": "kokos",
+        "plural_name": "kokosy"
+      },
+      "pear": {
+        "name": "hruška",
+        "plural_name": "hrušky"
+      },
+      "grape": {
+        "name": "hrozno",
+        "plural_name": "hrozno"
+      },
+      "pomegranate": {
+        "name": "granátové jablko",
+        "plural_name": "granátové jablká"
+      },
+      "watermelon": {
+        "name": "melón",
+        "plural_name": "melóny"
+      },
+      "rhubarb": {
+        "name": "rebarbora",
+        "plural_name": ""
+      },
+      "kiwi": {
+        "name": "kivi",
+        "plural_name": "kivi"
+      },
+      "grapefruit": {
+        "name": "grep",
+        "plural_name": "grepy"
+      },
+      "plum": {
+        "name": "slivka",
+        "plural_name": "slivky"
+      },
+      "fig": {
+        "name": "figa",
+        "plural_name": "figy"
+      },
+      "apricot": {
+        "name": "marhuľa",
+        "plural_name": "marhule"
+      },
+      "mandarin": {
+        "name": "mandarínka",
+        "plural_name": "mandarínky"
+      },
+      "cantaloupe": {
+        "name": "melón Cantaloupe",
+        "plural_name": "melóny Cantaloupe"
+      },
+      "tamarind": {
+        "name": "tamarind",
+        "plural_name": "tamarindy"
+      },
+      "button mushroom": {
+        "name": "šampiňón",
+        "plural_name": "šampiňóny"
+      },
+      "shiitake mushroom": {
+        "name": "huba shitake",
+        "plural_name": "huby shitake"
+      },
+      "portobello mushroom": {
+        "name": "portobello šampiňón",
+        "plural_name": "portobello šampiňóny"
+      },
+      "pea": {
+        "name": "hrášok",
+        "plural_name": "hrášok"
+      },
+      "green bean": {
+        "name": "zelená fazuľka",
+        "plural_name": "zelená fazuľka"
+      },
+      "snow pea": {
+        "name": "cukrový hrášok",
+        "plural_name": "cukrový hrášok"
+      },
+      "snap pea": {
+        "name": "struky cukrového hrachu",
+        "plural_name": "struky cukrového hrachu"
+      },
+      "bean sprout": {
+        "name": "fazuľový klíček",
+        "plural_name": "fazuľové klíčky"
+      },
+      "edamame": {
+        "name": "edamame",
+        "plural_name": ""
+      },
+      "strawberry": {
+        "name": "jahoda",
+        "plural_name": "jahody"
+      },
+      "blueberry": {
+        "name": "čučoriedka",
+        "plural_name": "čučoriedky"
+      },
+      "raspberry": {
+        "name": "malina",
+        "plural_name": "maliny"
+      },
+      "cranberry": {
+        "name": "kľukva",
+        "plural_name": "kľukvy"
+      },
+      "cherry": {
+        "name": "čerešňa",
+        "plural_name": "čerešne"
+      },
+      "blackberry": {
+        "name": "černica",
+        "plural_name": "černice"
+      },
+      "parsley": {
+        "name": "petržlenová vňať",
+        "plural_name": ""
+      },
+      "cilantro": {
+        "name": "koriandrová vňať",
+        "plural_name": ""
+      },
+      "basil": {
+        "name": "bazalka",
+        "plural_name": ""
+      },
+      "ginger root": {
+        "name": "koreň zázvoru",
+        "plural_name": ""
+      },
+      "chive": {
+        "name": "pažítka",
+        "plural_name": "pažítka"
+      },
+      "mint": {
+        "name": "mäta",
+        "plural_name": ""
+      },
+      "lemongrass": {
+        "name": "citrónová tráva",
+        "plural_name": ""
+      },
+      "thai basil": {
+        "name": "thajská bazalka",
+        "plural_name": ""
+      },
+      "mushroom": {
+        "name": "šampiňón",
+        "plural_name": "šampiňóny"
+      },
+      "corn": {
+        "name": "kukurica",
+        "plural_name": ""
+      },
+      "green onion": {
+        "name": "jarná cibuľka",
+        "plural_name": "jarné cibuľky"
+      },
+      "lemon juice": {
+        "name": "citrónová šťava",
+        "plural_name": ""
+      },
+      "lime juice": {
+        "name": "limetková šťava",
+        "plural_name": ""
+      }
+    }
+  },
+  "grains": {
+    "name": "Zrná",
+    "foods": {
+      "rolled oat": {
+        "name": "ovsená vločka",
+        "plural_name": "ovsené vločky"
+      },
+      "rice": {
+        "name": "ryža",
+        "plural_name": ""
+      },
+      "quinoa": {
+        "name": "quinoa",
+        "plural_name": ""
+      },
+      "basmati rice": {
+        "name": "ryža basmati",
+        "plural_name": ""
+      },
+      "brown rice": {
+        "name": "hnedá ryža",
+        "plural_name": ""
+      },
+      "risotto rice": {
+        "name": "ryža na rizoto",
+        "plural_name": ""
+      },
+      "couscous": {
+        "name": "kuskus",
+        "plural_name": ""
+      },
+      "wild rice": {
+        "name": "divoká ryža",
+        "plural_name": ""
+      },
+      "semolina": {
+        "name": "krupica",
+        "plural_name": ""
+      },
+      "jasmine rice": {
+        "name": "jazmínová ryža",
+        "plural_name": ""
+      },
+      "polenta": {
+        "name": "polenta",
+        "plural_name": ""
+      },
+      "granola cereal": {
+        "name": "granola",
+        "plural_name": ""
+      },
+      "bulgur": {
+        "name": "bulgur",
+        "plural_name": ""
+      },
+      "barley": {
+        "name": "jačmeň",
+        "plural_name": ""
+      },
+      "steel cut oat": {
+        "name": "celozrnný ovos",
+        "plural_name": "celozrnný ovos"
+      },
+      "millet": {
+        "name": "pšeno",
+        "plural_name": ""
+      },
+      "sushi rice": {
+        "name": "ryža na sushi",
+        "plural_name": ""
+      },
+      "hominy": {
+        "name": "hominy (lúhovaná kukurica)",
+        "plural_name": ""
+      },
+      "chickpea": {
+        "name": "cícer",
+        "plural_name": "cícery"
+      },
+      "black bean": {
+        "name": "čierna fazuľa",
+        "plural_name": "čierna fazuľa"
+      },
+      "kidney bean": {
+        "name": "červená fazuľa",
+        "plural_name": "červená fazuľa"
+      },
+      "white bean": {
+        "name": "biela fazuľa",
+        "plural_name": "biela fazuľa"
+      },
+      "lentil": {
+        "name": "šošovica",
+        "plural_name": "šošovice"
+      },
+      "pinto bean": {
+        "name": "fazuľa pinto",
+        "plural_name": "fazuľa pinto"
+      },
+      "red lentil": {
+        "name": "červená šošovica",
+        "plural_name": "červené šošovice"
+      },
+      "cannellini bean": {
+        "name": "fazuľa cannellini",
+        "plural_name": "fazuľa cannellini"
+      },
+      "black-eyed pea": {
+        "name": "fazuľa čiernooká",
+        "plural_name": "fazuľa čiernooká"
+      },
+      "split pea": {
+        "name": "lúpaný hrach",
+        "plural_name": "lúpaný hrach"
+      },
+      "mung bean": {
+        "name": "fazuľa mungo",
+        "plural_name": "fazuľa mungo"
+      },
+      "spaghetti": {
+        "name": "špagety",
+        "plural_name": ""
+      },
+      "macaroni": {
+        "name": "makaróny",
+        "plural_name": ""
+      },
+      "egg noodle": {
+        "name": "vaječné rezance",
+        "plural_name": "vaječné rezance"
+      },
+      "spiral pasta": {
+        "name": "vretienka",
+        "plural_name": ""
+      },
+      "lasagna noodle": {
+        "name": "plát lasagní",
+        "plural_name": "pláty lasagní"
+      },
+      "linguine": {
+        "name": "linguine",
+        "plural_name": ""
+      },
+      "fettuccine": {
+        "name": "fettuccine",
+        "plural_name": ""
+      },
+      "orzo": {
+        "name": "orzo",
+        "plural_name": ""
+      },
+      "pasta shell": {
+        "name": "mušle (cestoviny)",
+        "plural_name": "mušle (cestoviny)"
+      },
+      "noodle": {
+        "name": "rezance",
+        "plural_name": "rezance"
+      },
+      "tortellini": {
+        "name": "tortellini",
+        "plural_name": ""
+      },
+      "rice noodle": {
+        "name": "ryžové rezance",
+        "plural_name": "ryžové rezance"
+      },
+      "rigatoni": {
+        "name": "rigatoni",
+        "plural_name": ""
+      },
+      "gnocchi": {
+        "name": "gnocchi",
+        "plural_name": ""
+      },
+      "ramen noodle": {
+        "name": "rezance ramen",
+        "plural_name": "rezance ramen"
+      },
+      "soba noodle": {
+        "name": "rezance soba",
+        "plural_name": "rezance soba"
+      },
+      "ravioli": {
+        "name": "ravioli",
+        "plural_name": ""
+      },
+      "udon noodle": {
+        "name": "rezance udon",
+        "plural_name": "rezance udon"
+      },
+      "manicotti": {
+        "name": "manicotti",
+        "plural_name": ""
+      },
+      "farro": {
+        "name": "farro (pšenica dvojzrnová)",
+        "plural_name": ""
+      },
+      "pasta": {
+        "name": "cestoviny",
+        "plural_name": ""
+      },
+      "penne": {
+        "name": "penne",
+        "plural_name": ""
+      },
+      "farfalle": {
+        "name": "farfalle",
+        "plural_name": ""
+      }
+    }
+  },
+  "meat": {
+    "name": "Mäso",
+    "foods": {
+      "ground beef": {
+        "name": "mleté hovädzie mäso",
+        "plural_name": ""
+      },
+      "beef steak": {
+        "name": "hovädzí steak",
+        "plural_name": "hovädzie steaky"
+      },
+      "pork chop": {
+        "name": "bravčový rezeň s kosťou",
+        "plural_name": "bravčové rezne s kosťou"
+      },
+      "pork loin": {
+        "name": "bravčové karé",
+        "plural_name": "bravčové karé"
+      },
+      "beef roast": {
+        "name": "hovädzia pečienka",
+        "plural_name": "hovädzie pečienky"
+      },
+      "ground pork": {
+        "name": "mleté bravčové mäso",
+        "plural_name": ""
+      },
+      "beef stew meat": {
+        "name": "hovädzie na guláš",
+        "plural_name": ""
+      },
+      "pork fillet": {
+        "name": "bravčová panenka",
+        "plural_name": "bravčové panenky"
+      },
+      "pork shoulder": {
+        "name": "bravčové pliecko",
+        "plural_name": ""
+      },
+      "ground lamb": {
+        "name": "mleté jahňacie mäso",
+        "plural_name": ""
+      },
+      "pork rib": {
+        "name": "bravčové rebro",
+        "plural_name": "bravčové rebrá"
+      },
+      "beef sirloin": {
+        "name": "hovädzia roštenka",
+        "plural_name": "hovädzie roštenky"
+      },
+      "brisket": {
+        "name": "hovädzí hrudník",
+        "plural_name": ""
+      },
+      "leg of lamb": {
+        "name": "jahňacie stehno",
+        "plural_name": "jahňacie stehná"
+      },
+      "beef short rib": {
+        "name": "hovädzie krátke rebro",
+        "plural_name": "hovädzie krátke rebrá"
+      },
+      "pork belly": {
+        "name": "bravčový bôčik",
+        "plural_name": ""
+      },
+      "lamb chop": {
+        "name": "jahňacia kotleta",
+        "plural_name": "jahňacie kotlety"
+      },
+      "venison": {
+        "name": "zverina",
+        "plural_name": ""
+      },
+      "oxtail": {
+        "name": "hovädzí chvost",
+        "plural_name": "hovädzie chvosty"
+      },
+      "chicken breast": {
+        "name": "kuracie prsia",
+        "plural_name": "kuracie prsia"
+      },
+      "chicken thigh": {
+        "name": "kuracie horné stehno",
+        "plural_name": "kuracie horné stehná"
+      },
+      "ground turkey": {
+        "name": "mleté morčacie mäso",
+        "plural_name": ""
+      },
+      "whole chicken": {
+        "name": "celé kura",
+        "plural_name": "celé kurčatá"
+      },
+      "whole turkey": {
+        "name": "celý moriak",
+        "plural_name": "celé moriaky"
+      },
+      "chicken leg": {
+        "name": "kuracie stehno",
+        "plural_name": "kuracie stehná"
+      },
+      "chicken wing": {
+        "name": "kuracie krídlo",
+        "plural_name": "kuracie krídla"
+      },
+      "turkey breast": {
+        "name": "morčacie prsia",
+        "plural_name": "morčacie prsia"
+      },
+      "ground chicken": {
+        "name": "mleté kuracie mäso",
+        "plural_name": ""
+      },
+      "rotisserie chicken": {
+        "name": "grilované kura",
+        "plural_name": "grilované kurčatá"
+      },
+      "duck": {
+        "name": "kačica",
+        "plural_name": "kačice"
+      },
+      "chicken liver": {
+        "name": "kuracia pečeň",
+        "plural_name": "kuracie pečienky"
+      },
+      "cornish hen": {
+        "name": "kuriatko",
+        "plural_name": "kuriatka"
+      },
+      "veal": {
+        "name": "teľacie mäso",
+        "plural_name": ""
+      },
+      "chicken": {
+        "name": "kuracie mäso",
+        "plural_name": ""
+      },
+      "beef": {
+        "name": "hovädzie mäso",
+        "plural_name": ""
+      },
+      "pork": {
+        "name": "bravčové mäso",
+        "plural_name": ""
+      },
+      "lamb": {
+        "name": "jahňacie mäso",
+        "plural_name": ""
+      },
+      "turkey": {
+        "name": "morčacie mäso",
+        "plural_name": ""
+      }
+    }
+  },
+  "meat-products": {
+    "name": "Mäsové výrobky",
+    "foods": {
+      "bacon": {
+        "name": "slanina",
+        "plural_name": ""
+      },
+      "ham": {
+        "name": "šunka",
+        "plural_name": ""
+      },
+      "prosciutto": {
+        "name": "prosciutto",
+        "plural_name": ""
+      },
+      "sausage": {
+        "name": "klobása",
+        "plural_name": "klobásy"
+      },
+      "pepperoni": {
+        "name": "pepperoni",
+        "plural_name": "pepperoni"
+      },
+      "chorizo": {
+        "name": "chorizo",
+        "plural_name": ""
+      },
+      "pancetta": {
+        "name": "pancetta",
+        "plural_name": ""
+      },
+      "breakfast sausage": {
+        "name": "raňajková klobáska",
+        "plural_name": "raňajkové klobásky"
+      },
+      "hot dog": {
+        "name": "párok",
+        "plural_name": "párky"
+      },
+      "salami": {
+        "name": "saláma",
+        "plural_name": ""
+      },
+      "kielbasa": {
+        "name": "poľská klobása",
+        "plural_name": ""
+      },
+      "corned beef": {
+        "name": "corned beef (nakladané hovädzie)",
+        "plural_name": ""
+      }
+    }
+  },
+  "seafood": {
+    "name": "Morské plody",
+    "foods": {
+      "bonito flake": {
+        "name": "vločka bonito",
+        "plural_name": "vločky bonito"
+      },
+      "salmon": {
+        "name": "losos",
+        "plural_name": ""
+      },
+      "smoked salmon": {
+        "name": "údený losos",
+        "plural_name": ""
+      },
+      "cod": {
+        "name": "treska",
+        "plural_name": ""
+      },
+      "tilapia": {
+        "name": "tilapia",
+        "plural_name": ""
+      },
+      "halibut": {
+        "name": "halibut",
+        "plural_name": ""
+      },
+      "trout": {
+        "name": "pstruh",
+        "plural_name": ""
+      },
+      "catfish": {
+        "name": "sumec",
+        "plural_name": ""
+      },
+      "sardine": {
+        "name": "sardinka",
+        "plural_name": "sardinky"
+      },
+      "haddock": {
+        "name": "treska jednoškvrnná",
+        "plural_name": ""
+      },
+      "shrimp": {
+        "name": "kreveta",
+        "plural_name": ""
+      },
+      "crab": {
+        "name": "krab",
+        "plural_name": "kraby"
+      },
+      "scallop": {
+        "name": "hrebenatka",
+        "plural_name": "hrebenatky"
+      },
+      "mussel": {
+        "name": "slávka",
+        "plural_name": "slávky"
+      },
+      "clam": {
+        "name": "mušľa",
+        "plural_name": "mušle"
+      },
+      "squid": {
+        "name": "kalamár",
+        "plural_name": ""
+      },
+      "nori": {
+        "name": "nori",
+        "plural_name": ""
+      },
+      "lobster": {
+        "name": "homár",
+        "plural_name": "homáre"
+      },
+      "oyster": {
+        "name": "ustrica",
+        "plural_name": "ustrice"
+      },
+      "octopus": {
+        "name": "chobotnica",
+        "plural_name": "chobotnice"
+      },
+      "fish": {
+        "name": "ryba",
+        "plural_name": ""
+      },
+      "tuna": {
+        "name": "tuniak",
+        "plural_name": ""
+      }
+    }
+  },
+  "dairy-products": {
+    "name": "Mliečne výrobky",
+    "foods": {
+      "parmesan cheese": {
+        "name": "parmezán",
+        "plural_name": ""
+      },
+      "cheddar cheese": {
+        "name": "čedar",
+        "plural_name": ""
+      },
+      "cream cheese": {
+        "name": "smotanový syr",
+        "plural_name": ""
+      },
+      "cheese": {
+        "name": "syr",
+        "plural_name": ""
+      },
+      "mozzarella cheese": {
+        "name": "mozzarella",
+        "plural_name": ""
+      },
+      "feta cheese": {
+        "name": "feta syr",
+        "plural_name": ""
+      },
+      "ricotta cheese": {
+        "name": "ricotta",
+        "plural_name": ""
+      },
+      "monterey jack cheese": {
+        "name": "syr monterey",
+        "plural_name": ""
+      },
+      "blue cheese": {
+        "name": "syr niva",
+        "plural_name": ""
+      },
+      "goat cheese": {
+        "name": "kozí syr",
+        "plural_name": ""
+      },
+      "swiss cheese": {
+        "name": "švajčiarsky syr",
+        "plural_name": ""
+      },
+      "gruyere cheese": {
+        "name": "syr Gruyère",
+        "plural_name": ""
+      },
+      "mascarpone cheese": {
+        "name": "mascarpone",
+        "plural_name": ""
+      },
+      "cottage cheese": {
+        "name": "cottage cheese",
+        "plural_name": ""
+      },
+      "american cheese": {
+        "name": "americký tavený syr",
+        "plural_name": ""
+      },
+      "brie cheese": {
+        "name": "syr brie",
+        "plural_name": ""
+      },
+      "paneer cheese": {
+        "name": "syr paneer",
+        "plural_name": ""
+      },
+      "fontina cheese": {
+        "name": "syr fontina",
+        "plural_name": ""
+      },
+      "queso fresco cheese": {
+        "name": "syr queso fresco",
+        "plural_name": ""
+      },
+      "halloumi cheese": {
+        "name": "syr halloumi",
+        "plural_name": ""
+      },
+      "italian cheese blend": {
+        "name": "talianská syrová zmes",
+        "plural_name": ""
+      },
+      "butter": {
+        "name": "maslo",
+        "plural_name": ""
+      },
+      "egg": {
+        "name": "vajce",
+        "plural_name": "vajec"
+      },
+      "milk": {
+        "name": "mlieko",
+        "plural_name": ""
+      },
+      "heavy cream": {
+        "name": "smotana na šlahanie",
+        "plural_name": ""
+      },
+      "sour cream": {
+        "name": "kyslá smotana",
+        "plural_name": ""
+      },
+      "buttermilk": {
+        "name": "kyslé mlieko",
+        "plural_name": ""
+      },
+      "yogurt": {
+        "name": "jogurt",
+        "plural_name": ""
+      },
+      "greek yogurt": {
+        "name": "grécky jogurt",
+        "plural_name": ""
+      },
+      "cream": {
+        "name": "smotana na varenie",
+        "plural_name": ""
+      },
+      "whipped cream": {
+        "name": "šlahačka",
+        "plural_name": ""
+      },
+      "ghee": {
+        "name": "ghí (prepustené maslo)",
+        "plural_name": ""
+      },
+      "half and half": {
+        "name": "pol smotany a pol mlieka",
+        "plural_name": ""
+      },
+      "sweetened condensed milk": {
+        "name": "sladené kondenzované mlieko",
+        "plural_name": ""
+      },
+      "kefir": {
+        "name": "kefír",
+        "plural_name": ""
+      },
+      "provolone cheese": {
+        "name": "syr provolone",
+        "plural_name": ""
+      },
+      "egg white": {
+        "name": "vaječný bielok",
+        "plural_name": "vaječné bielky"
+      },
+      "egg yolk": {
+        "name": "vaječný žĺtok",
+        "plural_name": "vaječné žĺtky"
+      }
+    }
+  },
+  "baked-goods": {
+    "name": "Pečivo",
+    "foods": {
+      "pie crust": {
+        "name": "korpus na koláč",
+        "plural_name": "korpusy na koláč"
+      },
+      "puff pastry": {
+        "name": "lístkové cesto",
+        "plural_name": "lístkové cestá"
+      },
+      "pizza dough": {
+        "name": "cesto na pizzu",
+        "plural_name": ""
+      },
+      "phyllo": {
+        "name": "filo cesto",
+        "plural_name": ""
+      },
+      "dumpling wrapper": {
+        "name": "cesto na knedličky",
+        "plural_name": "cestá na knedličky"
+      },
+      "rice paper": {
+        "name": "ryžový papier",
+        "plural_name": ""
+      },
+      "bread": {
+        "name": "chlieb",
+        "plural_name": ""
+      },
+      "bread crumb": {
+        "name": "strúhanka",
+        "plural_name": "strúhanka"
+      },
+      "panko": {
+        "name": "strúhanka panko",
+        "plural_name": ""
+      },
+      "flour tortilla": {
+        "name": "pšeničná tortilla",
+        "plural_name": "pšeničné tortilly"
+      },
+      "corn tortilla": {
+        "name": "kukuričná tortilla",
+        "plural_name": "kukuričné tortilly"
+      },
+      "baguette": {
+        "name": "bageta",
+        "plural_name": "bagety"
+      },
+      "pita": {
+        "name": "pita",
+        "plural_name": "pity"
+      },
+      "sourdough bread": {
+        "name": "kváskový chlieb",
+        "plural_name": ""
+      },
+      "crouton": {
+        "name": "krutón",
+        "plural_name": "krutóny"
+      },
+      "english muffin": {
+        "name": "anglický muffin",
+        "plural_name": "anglické muffiny"
+      },
+      "brioche": {
+        "name": "brioška",
+        "plural_name": ""
+      },
+      "rye bread": {
+        "name": "ražný chlieb",
+        "plural_name": ""
+      },
+      "naan": {
+        "name": "naan",
+        "plural_name": "naany"
+      },
+      "taco shell": {
+        "name": "taco škrupinka",
+        "plural_name": "taco škrupinky"
+      },
+      "bagel": {
+        "name": "žemľa",
+        "plural_name": "žemle"
+      },
+      "croissant": {
+        "name": "croissant",
+        "plural_name": "croissanty"
+      },
+      "hawaiian roll": {
+        "name": "sladká žemľa",
+        "plural_name": "sladké žemle"
+      },
+      "challah": {
+        "name": "chala",
+        "plural_name": ""
+      },
+      "bao bun": {
+        "name": "bao žemlička",
+        "plural_name": "bao žemličky"
+      }
+    }
+  },
+  "canned-goods": {
+    "name": "Konzervy",
+    "foods": {
+      "canned tomato": {
+        "name": "paradajky v konzerve",
+        "plural_name": "paradajky v konzerve"
+      },
+      "caper": {
+        "name": "kapara",
+        "plural_name": "kapary"
+      },
+      "green olive": {
+        "name": "zelená oliva",
+        "plural_name": "zelené olivy"
+      },
+      "canned chickpea": {
+        "name": "cícer v konzerve",
+        "plural_name": "cícer v konzerve"
+      },
+      "black olive": {
+        "name": "čierna oliva",
+        "plural_name": "čierne olivy"
+      },
+      "canned black bean": {
+        "name": "čierna fazuľa v konzerve",
+        "plural_name": "čierna fazuľa v konzerve"
+      },
+      "canned pumpkin": {
+        "name": "tekvicové pyré v konzerve",
+        "plural_name": ""
+      },
+      "kalamata olive": {
+        "name": "olivy kalamata",
+        "plural_name": "olivy kalamata"
+      },
+      "canned tuna": {
+        "name": "konzervovaný tuniak",
+        "plural_name": ""
+      },
+      "pickle": {
+        "name": "nakladaná uhorka",
+        "plural_name": "nakladané uhorky"
+      },
+      "chipotle in adobo": {
+        "name": "chipotle v omáčke adobo",
+        "plural_name": "chipotle v omáčke adobo"
+      },
+      "canned anchovy": {
+        "name": "ančovička v konzerve",
+        "plural_name": "ančovičky v konzerve"
+      },
+      "roasted red pepper": {
+        "name": "pečená červená paprika",
+        "plural_name": "pečené červené papriky"
+      },
+      "canned artichoke": {
+        "name": "artičoky v konzerve",
+        "plural_name": "artičoky v konzerve"
+      },
+      "canned corn": {
+        "name": "kukurica v konzerve",
+        "plural_name": ""
+      },
+      "canned kidney bean": {
+        "name": "červená fazuľa v konzerve",
+        "plural_name": "červená fazuľa v konzerve"
+      },
+      "refried bean": {
+        "name": "fazuľová kaša (refried beans)",
+        "plural_name": "fazuľová kaša (refried beans)"
+      },
+      "canned whole tomato": {
+        "name": "celé lúpané paradajky v konzerve",
+        "plural_name": "celé lúpané paradajky v konzerve"
+      },
+      "sweet pickle relish": {
+        "name": "sladký uhorkový relish",
+        "plural_name": ""
+      },
+      "sauerkraut": {
+        "name": "kyslá kapusta",
+        "plural_name": ""
+      },
+      "creamed corn": {
+        "name": "krémová kukurica",
+        "plural_name": ""
+      },
+      "pickled jalapeño": {
+        "name": "nakladané jalapeño",
+        "plural_name": "nakladané jalapeño"
+      },
+      "diced green chile": {
+        "name": "nakrájané zelené čili",
+        "plural_name": "nakrájané zelené čili"
+      },
+      "sun-dried tomato in oil": {
+        "name": "sušené paradajky v oleji",
+        "plural_name": "sušené paradajky v oleji"
+      },
+      "kimchi": {
+        "name": "kimči",
+        "plural_name": ""
+      },
+      "baked bean": {
+        "name": "fazuľa v paradajkovej omáčke",
+        "plural_name": "fazuľa v paradajkovej omáčke"
+      },
+      "canned salmon": {
+        "name": "losos v konzerve",
+        "plural_name": ""
+      },
+      "canned clam": {
+        "name": "mušle v konzerve",
+        "plural_name": "mušle v konzerve"
+      },
+      "canned baby corn": {
+        "name": "baby kukurica v konzerve",
+        "plural_name": ""
+      },
+      "canned sardine": {
+        "name": "sardinky v konzerve",
+        "plural_name": "sardinky v konzerve"
+      },
+      "aquafaba": {
+        "name": "aquafaba (cícerový nálev)",
+        "plural_name": ""
+      },
+      "chicken broth": {
+        "name": "kurací vývar",
+        "plural_name": ""
+      },
+      "vegetable broth": {
+        "name": "zeleninový vývar",
+        "plural_name": ""
+      },
+      "chicken stock": {
+        "name": "kurací fond",
+        "plural_name": ""
+      },
+      "beef broth": {
+        "name": "hovädzí vývar",
+        "plural_name": ""
+      },
+      "beef stock": {
+        "name": "hovädzí fond",
+        "plural_name": ""
+      },
+      "cream of mushroom": {
+        "name": "hubová krémová polievka (konzerva)",
+        "plural_name": ""
+      },
+      "bouillon cube": {
+        "name": "bujónová kocka",
+        "plural_name": "bujónové kocky"
+      },
+      "cream of chicken": {
+        "name": "kuracia krémová polievka (konzerva)",
+        "plural_name": ""
+      },
+      "tomato soup": {
+        "name": "paradajková polievka",
+        "plural_name": ""
+      },
+      "cream of celery": {
+        "name": "zelerová krémová polievka (konzerva)",
+        "plural_name": ""
+      },
+      "clam juice": {
+        "name": "mušľový vývar",
+        "plural_name": ""
+      },
+      "dashi": {
+        "name": "dashi",
+        "plural_name": ""
+      },
+      "olive": {
+        "name": "oliva",
+        "plural_name": "olivy"
+      },
+      "bean": {
+        "name": "fazuľa",
+        "plural_name": "fazuľa"
+      },
+      "stock": {
+        "name": "fond",
+        "plural_name": ""
+      },
+      "broth": {
+        "name": "vývar",
+        "plural_name": ""
+      }
+    }
+  },
+  "frozen-foods": {
+    "name": "Mrazené jedlá",
+    "foods": {}
+  },
+  "condiments": {
+    "name": "Koreniny",
+    "foods": {
+      "soy sauce": {
+        "name": "sójová omáčka",
+        "plural_name": ""
+      },
+      "dijon mustard": {
+        "name": "dijonská horčica",
+        "plural_name": ""
+      },
+      "hot sauce": {
+        "name": "pálivá omáčka",
+        "plural_name": ""
+      },
+      "worcestershire sauce": {
+        "name": "worcestrová omáčka",
+        "plural_name": ""
+      },
+      "ketchup": {
+        "name": "kečup",
+        "plural_name": ""
+      },
+      "mustard": {
+        "name": "horčica",
+        "plural_name": ""
+      },
+      "fish sauce": {
+        "name": "rybacia omáčka",
+        "plural_name": ""
+      },
+      "bbq sauce": {
+        "name": "barbecue omáčka",
+        "plural_name": ""
+      },
+      "sriracha": {
+        "name": "sriracha",
+        "plural_name": ""
+      },
+      "wholegrain mustard": {
+        "name": "celozrnná horčica",
+        "plural_name": ""
+      },
+      "oyster sauce": {
+        "name": "ustricová omáčka",
+        "plural_name": ""
+      },
+      "teriyaki sauce": {
+        "name": "omáčka teriyaki",
+        "plural_name": ""
+      },
+      "prepared horseradish": {
+        "name": "strúhaný chren",
+        "plural_name": ""
+      },
+      "cranberry sauce": {
+        "name": "brusnicová omáčka",
+        "plural_name": ""
+      },
+      "harissa": {
+        "name": "harissa",
+        "plural_name": ""
+      },
+      "tamarind paste": {
+        "name": "tamarindová pasta",
+        "plural_name": ""
+      },
+      "gochujang": {
+        "name": "gočudžang",
+        "plural_name": ""
+      },
+      "wasabi": {
+        "name": "wasabi",
+        "plural_name": ""
+      },
+      "sambal oelek": {
+        "name": "sambal oelek",
+        "plural_name": ""
+      },
+      "preserved lemon": {
+        "name": "nakladaný citrón",
+        "plural_name": "nakladané citróny"
+      },
+      "thai sweet chili sauce": {
+        "name": "thajská sladká čili omáčka",
+        "plural_name": ""
+      },
+      "tartar sauce": {
+        "name": "tatarská omáčka",
+        "plural_name": ""
+      },
+      "ponzu": {
+        "name": "ponzu",
+        "plural_name": ""
+      },
+      "peanut butter": {
+        "name": "arašidové maslo",
+        "plural_name": ""
+      },
+      "tomato paste": {
+        "name": "paradajkový pretlak",
+        "plural_name": ""
+      },
+      "tomato sauce": {
+        "name": "paradajková omáčka",
+        "plural_name": ""
+      },
+      "salsa": {
+        "name": "salsa",
+        "plural_name": "salsy"
+      },
+      "tahini": {
+        "name": "tahini",
+        "plural_name": ""
+      },
+      "pesto": {
+        "name": "pesto",
+        "plural_name": ""
+      },
+      "marinara sauce": {
+        "name": "omáčka marinara",
+        "plural_name": ""
+      },
+      "pasta sauce": {
+        "name": "omáčka na cestoviny",
+        "plural_name": ""
+      },
+      "hoisin sauce": {
+        "name": "omáčka hoisin",
+        "plural_name": ""
+      },
+      "hummus": {
+        "name": "hummus",
+        "plural_name": ""
+      },
+      "enchilada sauce": {
+        "name": "omáčka na enchiladas",
+        "plural_name": ""
+      },
+      "salsa verde": {
+        "name": "salsa verde",
+        "plural_name": ""
+      },
+      "alfredo sauce": {
+        "name": "omáčka alfredo",
+        "plural_name": ""
+      },
+      "balsamic glaze": {
+        "name": "balzamikový krém",
+        "plural_name": ""
+      },
+      "thai peanut sauce": {
+        "name": "thajská arašidová omáčka",
+        "plural_name": ""
+      },
+      "mole sauce": {
+        "name": "omáčka mole",
+        "plural_name": ""
+      },
+      "white miso": {
+        "name": "biele miso",
+        "plural_name": ""
+      },
+      "almond butter": {
+        "name": "mandľové maslo",
+        "plural_name": ""
+      },
+      "mayonnaise": {
+        "name": "majonéza",
+        "plural_name": ""
+      },
+      "apple cider vinegar": {
+        "name": "jablkový ocot",
+        "plural_name": ""
+      },
+      "balsamic vinegar": {
+        "name": "balzamikový ocot",
+        "plural_name": ""
+      },
+      "vinegar": {
+        "name": "ocot",
+        "plural_name": ""
+      },
+      "red wine vinegar": {
+        "name": "červený vínny ocot",
+        "plural_name": ""
+      },
+      "rice wine vinegar": {
+        "name": "ryžový ocot",
+        "plural_name": ""
+      },
+      "white wine vinegar": {
+        "name": "biely vínny ocot",
+        "plural_name": ""
+      },
+      "ranch dressing": {
+        "name": "dresing ranch",
+        "plural_name": ""
+      },
+      "distilled white vinegar": {
+        "name": "kvasný ocot",
+        "plural_name": ""
+      },
+      "sweet chili sauce": {
+        "name": "sladká čili omáčka",
+        "plural_name": ""
+      },
+      "caesar dressing": {
+        "name": "dresing caesar",
+        "plural_name": ""
+      },
+      "agave nectar": {
+        "name": "agávový sirup",
+        "plural_name": ""
+      },
+      "honey": {
+        "name": "med",
+        "plural_name": ""
+      }
+    }
+  },
+  "spices": {
+    "name": "Korenie",
+    "foods": {
+      "cayenne pepper": {
+        "name": "kajenská paprika",
+        "plural_name": ""
+      },
+      "cinnamon": {
+        "name": "škorica",
+        "plural_name": ""
+      },
+      "cumin": {
+        "name": "rasca rímska (kmín)",
+        "plural_name": ""
+      },
+      "thyme": {
+        "name": "tymián",
+        "plural_name": ""
+      },
+      "garlic powder": {
+        "name": "cesnakový prášok",
+        "plural_name": ""
+      },
+      "oregano": {
+        "name": "oregano",
+        "plural_name": ""
+      },
+      "nutmeg": {
+        "name": "muškátový oriešok",
+        "plural_name": ""
+      },
+      "chili flake": {
+        "name": "čili vločka",
+        "plural_name": "čili vločky"
+      },
+      "chili powder": {
+        "name": "čili prášok",
+        "plural_name": ""
+      },
+      "paprika": {
+        "name": "mletá paprika",
+        "plural_name": ""
+      },
+      "rosemary": {
+        "name": "rozmarín",
+        "plural_name": ""
+      },
+      "bay leaf": {
+        "name": "bobkový list",
+        "plural_name": "bobkové listy"
+      },
+      "turmeric": {
+        "name": "kurkuma",
+        "plural_name": ""
+      },
+      "clove": {
+        "name": "klinček",
+        "plural_name": "klinčeky"
+      },
+      "onion powder": {
+        "name": "cibuľový prášok",
+        "plural_name": ""
+      },
+      "ginger powder": {
+        "name": "zázvorový prášok",
+        "plural_name": ""
+      },
+      "dill": {
+        "name": "kôpor",
+        "plural_name": ""
+      },
+      "green cardamom": {
+        "name": "zelený kardamón",
+        "plural_name": ""
+      },
+      "smoked paprika": {
+        "name": "údená mletá paprika",
+        "plural_name": ""
+      },
+      "sage": {
+        "name": "šalvia",
+        "plural_name": ""
+      },
+      "coriander": {
+        "name": "koriander",
+        "plural_name": ""
+      },
+      "allspice": {
+        "name": "nové korenie",
+        "plural_name": ""
+      },
+      "peppercorn": {
+        "name": "zrnko korenia",
+        "plural_name": "zrnká korenia"
+      },
+      "mustard seed": {
+        "name": "horčičné semienko",
+        "plural_name": "horčičné semienka"
+      },
+      "white pepper": {
+        "name": "biele korenie",
+        "plural_name": ""
+      },
+      "curry leaf": {
+        "name": "karí list",
+        "plural_name": "karí listy"
+      },
+      "fennel seed": {
+        "name": "feniklové semiačko",
+        "plural_name": "feniklové semiačka"
+      },
+      "tarragon": {
+        "name": "estragón",
+        "plural_name": ""
+      },
+      "saffron": {
+        "name": "šafran",
+        "plural_name": ""
+      },
+      "asafoetida": {
+        "name": "asafetida",
+        "plural_name": ""
+      },
+      "star anise": {
+        "name": "badián",
+        "plural_name": ""
+      },
+      "fenugreek": {
+        "name": "senovka grécka",
+        "plural_name": ""
+      },
+      "kaffir lime leaf": {
+        "name": "list kafírovej limetky",
+        "plural_name": "listy kafírovej limetky"
+      },
+      "guajillo pepper": {
+        "name": "paprička guajillo",
+        "plural_name": "papričky guajillo"
+      },
+      "galangal": {
+        "name": "galangal",
+        "plural_name": ""
+      },
+      "aleppo pepper": {
+        "name": "aleppská paprika",
+        "plural_name": ""
+      },
+      "italian seasoning": {
+        "name": "talianske bylinky",
+        "plural_name": ""
+      },
+      "curry": {
+        "name": "karí",
+        "plural_name": ""
+      },
+      "garam masala": {
+        "name": "garam masala",
+        "plural_name": ""
+      },
+      "pumpkin pie spice": {
+        "name": "korenie na tekvicový koláč",
+        "plural_name": ""
+      },
+      "mustard powder": {
+        "name": "horčičný prášok",
+        "plural_name": ""
+      },
+      "taco seasoning": {
+        "name": "korenie na tacos",
+        "plural_name": ""
+      },
+      "cajun seasoning": {
+        "name": "cajunské korenie",
+        "plural_name": ""
+      },
+      "chinese five spice": {
+        "name": "čínske korenie päť vôní",
+        "plural_name": ""
+      },
+      "chaat masala": {
+        "name": "chaat masala",
+        "plural_name": ""
+      },
+      "thai red curry paste": {
+        "name": "thajská červená karí pasta",
+        "plural_name": ""
+      },
+      "za'atar": {
+        "name": "za'atar",
+        "plural_name": ""
+      },
+      "ras el hanout": {
+        "name": "ras el hanout",
+        "plural_name": ""
+      },
+      "furikake": {
+        "name": "furikake",
+        "plural_name": ""
+      },
+      "tom yum paste": {
+        "name": "pasta tom yum",
+        "plural_name": ""
+      },
+      "old bay seasoning": {
+        "name": "korenie Old Bay",
+        "plural_name": ""
+      },
+      "liquid smoke": {
+        "name": "tekutý dym",
+        "plural_name": ""
+      },
+      "salt": {
+        "name": "soľ",
+        "plural_name": ""
+      },
+      "kosher salt": {
+        "name": "košer soľ",
+        "plural_name": ""
+      },
+      "sea salt": {
+        "name": "morská soľ",
+        "plural_name": ""
+      },
+      "flaky salt": {
+        "name": "vločková soľ",
+        "plural_name": ""
+      },
+      "black pepper": {
+        "name": "čierne korenie",
+        "plural_name": ""
+      }
+    }
+  },
+  "oils": {
+    "name": "Oleje",
+    "foods": {
+      "shortening": {
+        "name": "stužený tuk",
+        "plural_name": ""
+      },
+      "olive oil": {
+        "name": "olivový olej",
+        "plural_name": ""
+      },
+      "vegetable oil": {
+        "name": "rastlinný olej",
+        "plural_name": ""
+      },
+      "canola oil": {
+        "name": "repkový olej",
+        "plural_name": ""
+      },
+      "coconut oil": {
+        "name": "kokosový olej",
+        "plural_name": ""
+      },
+      "cooking spray": {
+        "name": "olej v spreji",
+        "plural_name": ""
+      },
+      "sesame oil": {
+        "name": "sezamový olej",
+        "plural_name": ""
+      },
+      "avocado oil": {
+        "name": "avokádový olej",
+        "plural_name": ""
+      },
+      "peanut oil": {
+        "name": "arašidový olej",
+        "plural_name": ""
+      },
+      "lard": {
+        "name": "bravčová masť",
+        "plural_name": ""
+      },
+      "chili oil": {
+        "name": "čili olej",
+        "plural_name": ""
+      },
+      "truffle oil": {
+        "name": "hľuzovkový olej",
+        "plural_name": ""
+      },
+      "duck fat": {
+        "name": "kačacia masť",
+        "plural_name": ""
+      },
+      "oil": {
+        "name": "olej",
+        "plural_name": ""
+      }
+    }
+  },
+  "baking": {
+    "name": "Pečenie",
+    "foods": {
+      "cocoa": {
+        "name": "kakao",
+        "plural_name": ""
+      },
+      "baking chocolate": {
+        "name": "čokoláda na varenie",
+        "plural_name": ""
+      },
+      "sugar": {
+        "name": "cukor",
+        "plural_name": ""
+      },
+      "brown sugar": {
+        "name": "hnedý cukor",
+        "plural_name": ""
+      },
+      "confectioners sugar": {
+        "name": "práškový cukor",
+        "plural_name": ""
+      },
+      "maple syrup": {
+        "name": "javorový sirup",
+        "plural_name": ""
+      },
+      "corn syrup": {
+        "name": "kukuričný sirup",
+        "plural_name": ""
+      },
+      "molasses": {
+        "name": "melasa",
+        "plural_name": ""
+      },
+      "stevia": {
+        "name": "stévia",
+        "plural_name": ""
+      },
+      "jaggery": {
+        "name": "jaggery (nerafinovaný trstinový cukor)",
+        "plural_name": ""
+      },
+      "flour": {
+        "name": "múka",
+        "plural_name": ""
+      },
+      "vanilla extract": {
+        "name": "vanilkový extrakt",
+        "plural_name": ""
+      },
+      "baking powder": {
+        "name": "prášok do pečiva",
+        "plural_name": ""
+      },
+      "baking soda": {
+        "name": "sóda bikarbóna",
+        "plural_name": ""
+      },
+      "cornstarch": {
+        "name": "kukuričný škrob",
+        "plural_name": ""
+      },
+      "yeast": {
+        "name": "kvasnice",
+        "plural_name": ""
+      },
+      "chocolate chip": {
+        "name": "čokoládový kúsok",
+        "plural_name": "čokoládové kúsky"
+      },
+      "whole-wheat flour": {
+        "name": "celozrnná múka",
+        "plural_name": ""
+      },
+      "almond flour": {
+        "name": "mandľová múka",
+        "plural_name": ""
+      },
+      "self-raising flour": {
+        "name": "múka s kypriacim práškom",
+        "plural_name": ""
+      },
+      "shredded coconut": {
+        "name": "strúhaný kokos",
+        "plural_name": ""
+      },
+      "cornmeal": {
+        "name": "kukuričná múka",
+        "plural_name": ""
+      },
+      "gelatin": {
+        "name": "želatína",
+        "plural_name": ""
+      },
+      "cake flour": {
+        "name": "hladká múka na koláče",
+        "plural_name": ""
+      },
+      "cream of tartar": {
+        "name": "vínny kameň",
+        "plural_name": ""
+      },
+      "bread flour": {
+        "name": "chlebová múka",
+        "plural_name": ""
+      },
+      "potato starch": {
+        "name": "zemiakový škrob",
+        "plural_name": ""
+      },
+      "buckwheat flour": {
+        "name": "pohánková múka",
+        "plural_name": ""
+      },
+      "masa harina": {
+        "name": "masa harina (kukuričná múka)",
+        "plural_name": ""
+      },
+      "matzo meal": {
+        "name": "macesová múka",
+        "plural_name": ""
+      },
+      "almond extract": {
+        "name": "mandľová aróma",
+        "plural_name": ""
+      },
+      "food coloring": {
+        "name": "potravinárske farbivo",
+        "plural_name": ""
+      },
+      "peppermint extract": {
+        "name": "mätová aróma",
+        "plural_name": ""
+      },
+      "orange extract": {
+        "name": "pomarančová aróma",
+        "plural_name": ""
+      },
+      "sprinkles": {
+        "name": "cukrové zdobenie",
+        "plural_name": ""
+      }
+    }
+  },
+  "sweets": {
+    "name": "Sladkosti",
+    "foods": {
+      "dark chocolate": {
+        "name": "horká čokoláda",
+        "plural_name": ""
+      },
+      "chocolate": {
+        "name": "čokoláda",
+        "plural_name": ""
+      },
+      "marshmallow": {
+        "name": "marshmallow",
+        "plural_name": "marshmallows"
+      },
+      "applesauce": {
+        "name": "jablkové pyré",
+        "plural_name": ""
+      },
+      "white chocolate": {
+        "name": "biela čokoláda",
+        "plural_name": ""
+      },
+      "chocolate hazelnut spread": {
+        "name": "čokoládovo-oriešková nátierka",
+        "plural_name": ""
+      },
+      "caramel sauce": {
+        "name": "karamelová omáčka",
+        "plural_name": ""
+      },
+      "marshmallow creme": {
+        "name": "marshmallowový krém",
+        "plural_name": ""
+      },
+      "jam": {
+        "name": "džem",
+        "plural_name": ""
+      },
+      "orange marmalade": {
+        "name": "pomarančový džem",
+        "plural_name": ""
+      },
+      "cookie": {
+        "name": "sušienka",
+        "plural_name": "sušienky"
+      },
+      "lady finger": {
+        "name": "piškóta",
+        "plural_name": "piškóty"
+      },
+      "apple butter": {
+        "name": "jablkový lekvár",
+        "plural_name": ""
+      },
+      "ice cream": {
+        "name": "zmrzlina",
+        "plural_name": ""
+      },
+      "lemon curd": {
+        "name": "citrónový krém",
+        "plural_name": ""
+      },
+      "dulce de leche": {
+        "name": "dulce de leche krém",
+        "plural_name": ""
+      }
+    }
+  },
+  "snacks": {
+    "name": "Občerstvenie",
+    "foods": {
+      "walnut": {
+        "name": "vlašský orech",
+        "plural_name": "vlašské orechy"
+      },
+      "pecan": {
+        "name": "pekanový orech",
+        "plural_name": "pekanové orechy"
+      },
+      "almond": {
+        "name": "mandľa",
+        "plural_name": "mandle"
+      },
+      "sesame seed": {
+        "name": "sezamové semienko",
+        "plural_name": "sezamové semiačka"
+      },
+      "cashew": {
+        "name": "kešu orech",
+        "plural_name": "kešu orechy"
+      },
+      "pine nut": {
+        "name": "píniový orech",
+        "plural_name": "píniové orechy"
+      },
+      "pistachio": {
+        "name": "pistácia",
+        "plural_name": "pistácie"
+      },
+      "peanut": {
+        "name": "arašid",
+        "plural_name": "arašidy"
+      },
+      "chia": {
+        "name": "chia semienka",
+        "plural_name": ""
+      },
+      "pumpkin seed": {
+        "name": "tekvicové semiačko",
+        "plural_name": "tekvicové semiačka"
+      },
+      "hazelnut": {
+        "name": "lieskový orech",
+        "plural_name": "lieskové orechy"
+      },
+      "sunflower seed": {
+        "name": "slnečnicové semiačko",
+        "plural_name": "slnečnicové semiačka"
+      },
+      "graham cracker": {
+        "name": "grahamový kreker",
+        "plural_name": "grahamové krekry"
+      },
+      "cracker": {
+        "name": "kreker",
+        "plural_name": "krekry"
+      },
+      "tortilla chip": {
+        "name": "tortillový čips",
+        "plural_name": "tortillové čipsy"
+      },
+      "pretzel": {
+        "name": "praclík",
+        "plural_name": "praclíky"
+      },
+      "popcorn": {
+        "name": "pukance",
+        "plural_name": ""
+      },
+      "potato chip": {
+        "name": "zemiakový čips",
+        "plural_name": "zemiakové čipsy"
+      },
+      "nut": {
+        "name": "orech",
+        "plural_name": "orechy"
+      }
+    }
+  },
+  "beverages": {
+    "name": "Nápoje",
+    "foods": {
+      "orange juice": {
+        "name": "pomarančový džús",
+        "plural_name": ""
+      },
+      "coffee": {
+        "name": "káva",
+        "plural_name": ""
+      },
+      "club soda": {
+        "name": "sóda",
+        "plural_name": ""
+      },
+      "espresso": {
+        "name": "espresso",
+        "plural_name": ""
+      },
+      "pineapple juice": {
+        "name": "ananásový džús",
+        "plural_name": ""
+      },
+      "apple juice": {
+        "name": "jablkový džús",
+        "plural_name": ""
+      },
+      "tea": {
+        "name": "čaj",
+        "plural_name": ""
+      },
+      "cranberry juice": {
+        "name": "brusnicový džús",
+        "plural_name": ""
+      },
+      "tomato juice": {
+        "name": "paradajkový džús",
+        "plural_name": ""
+      },
+      "ginger beer": {
+        "name": "zázvorové pivo",
+        "plural_name": ""
+      },
+      "water": {
+        "name": "voda",
+        "plural_name": ""
+      }
+    }
+  },
+  "alcohol": {
+    "name": "Alkohol",
+    "foods": {
+      "white wine": {
+        "name": "biele víno",
+        "plural_name": ""
+      },
+      "red wine": {
+        "name": "červené víno",
+        "plural_name": ""
+      },
+      "whisky": {
+        "name": "whisky",
+        "plural_name": ""
+      },
+      "rum": {
+        "name": "rum",
+        "plural_name": ""
+      },
+      "vodka": {
+        "name": "vodka",
+        "plural_name": ""
+      },
+      "beer": {
+        "name": "pivo",
+        "plural_name": ""
+      },
+      "orange liqueur": {
+        "name": "pomarančový likér",
+        "plural_name": ""
+      },
+      "tequila": {
+        "name": "tequila",
+        "plural_name": ""
+      },
+      "sherry": {
+        "name": "sherry",
+        "plural_name": ""
+      },
+      "gin": {
+        "name": "gin",
+        "plural_name": ""
+      },
+      "brandy": {
+        "name": "brandy",
+        "plural_name": ""
+      },
+      "mirin": {
+        "name": "mirin",
+        "plural_name": ""
+      },
+      "coffee liqueur": {
+        "name": "kavový likér",
+        "plural_name": ""
+      },
+      "champagne": {
+        "name": "šampus",
+        "plural_name": ""
+      },
+      "vermouth": {
+        "name": "vermút",
+        "plural_name": ""
+      },
+      "marsala wine": {
+        "name": "víno marsala",
+        "plural_name": ""
+      },
+      "sake": {
+        "name": "saké",
+        "plural_name": ""
+      },
+      "shaoxing wine": {
+        "name": "ryžové víno shaoxing",
+        "plural_name": ""
+      },
+      "wine": {
+        "name": "víno",
+        "plural_name": ""
+      }
+    }
+  },
+  "health-foods": {
+    "name": "Zdravé jedlá",
+    "foods": {
+      "coconut milk": {
+        "name": "kokosové mlieko",
+        "plural_name": ""
+      },
+      "almond milk": {
+        "name": "mandľové mlieko",
+        "plural_name": ""
+      },
+      "tofu": {
+        "name": "tofu",
+        "plural_name": ""
+      },
+      "coconut cream": {
+        "name": "kokosové mlieko",
+        "plural_name": ""
+      },
+      "soy milk": {
+        "name": "sójové mlieko",
+        "plural_name": ""
+      },
+      "extra firm tofu": {
+        "name": "extra tvrdé tofu",
+        "plural_name": ""
+      },
+      "silken tofu": {
+        "name": "hodvábne tofu",
+        "plural_name": ""
+      },
+      "tempeh": {
+        "name": "tempeh",
+        "plural_name": ""
+      },
+      "oat milk": {
+        "name": "ovsené mlieko",
+        "plural_name": ""
+      },
+      "seitan": {
+        "name": "seitan",
+        "plural_name": ""
+      },
+      "nutritional yeast": {
+        "name": "lahôdkové droždie",
+        "plural_name": ""
+      },
+      "vegan cheese": {
+        "name": "vegánsky syr",
+        "plural_name": ""
+      }
+    }
+  },
+  "household": {
+    "name": "Domácnosť",
+    "foods": {}
+  },
+  "other": {
+    "name": "Ostatné",
+    "foods": {
+      "ice": {
+        "name": "ľad",
+        "plural_name": ""
+      }
+    }
+  }
 }

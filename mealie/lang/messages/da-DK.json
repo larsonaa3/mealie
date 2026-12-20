@@ -5,21 +5,77 @@
     "recipe": {
         "unique-name-error": "Opskriftsnavnet er allerede i brug",
         "recipe-created": "Opskrift oprettet",
+        "made-this-as-side": "{name} lavede dette som tilbehør",
+        "made-this-for-breakfast": "{name} lavede dette til morgenmad",
+        "made-this-for-lunch": "{name} lavede dette til frokost",
+        "made-this-for-dinner": "{name} lavede dette til aftensmad",
+        "made-this-for-snack": "{name} lavede dette som en snack",
+        "made-this-for-drink": "{name} lavede dette som en drink",
+        "made-this-for-dessert": "{name} lavede dette som dessert",
+        "recipe-image-deleted": "Opskriftens billede slettet",
         "recipe-defaults": {
-            "ingredient-note": "1 kop mel",
-            "step-text": "Du kan bruge markdown kode i beskrivelser og andre felter i opskrifter.\n\n**Tilføj et link**\n\n[Mit link](https://demo.mealie.io)\n"
+            "name": "Ny opskrift"
         },
         "servings-text": {
             "makes": "Udgør",
-            "serves": "Portioner",
-            "serving": "Servering",
+            "serves": "Mætter",
+            "serving": "Portion",
             "servings": "Portioner",
-            "yield": "Portioner",
-            "yields": "Portioner"
+            "yield": "Mængde",
+            "yields": "Mængde"
+        },
+        "and-amount": "og {amount}",
+        "pdf": {
+            "cookbook": "Kogebog",
+            "contents": "Indhold",
+            "ingredients": "Ingredienser",
+            "instructions": "Instruktioner",
+            "notes": "Noter",
+            "prep-time": "Forberedelse",
+            "cook-time": "Tilberedning",
+            "total-time": "I alt"
+        },
+        "import-errors": {
+            "ai-not-enabled": "AI-tjenester er ikke slået til",
+            "ai-request-failed": "AI-udbyderen var ikke i stand til at færdiggøre forespørgslen. Prøv igen",
+            "document-too-many-images": "{filename} indeholder flere billeder, end der kan behandles (flere end{max_images}).",
+            "document-unreadable": "Kunne ikke læse {filename}. Filen kan være tom, beskadiget, kodeordsbeskyttet, eller ikke indeholde noget tekst.",
+            "image-provider-not-enabled": "AI-billedservice ikke tilgængelig",
+            "invalid-mealie-export": "Dette ligner en opskrift, der er eksporteret, men den kunne ikke importeres",
+            "no-recipe-found": "Der blev ikke fundet en opskrift i den angivne kilde",
+            "no-source": "Der blev ikke angivet indhold, billeder eller en URL",
+            "provider-returned-nothing": "AI-udbyderen returnerede ikke en opskrift",
+            "unknown-error": "Noget gik galt under oprettelse af opskrift. Prøv igen",
+            "unreadable-source": "Det er ikke muligt at læse noget indhold fra den angivne kilde",
+            "video-download-failed": "Det er ikke muligt at downloade videoen. Den kan være privat, fjernet eller fra en ikke-understøttet side"
+        },
+        "create-progress": {
+            "creating-recipe": "Opretter opskrift...",
+            "creating-recipe-from-transcript-with-ai": "Transskriberer og opretter opskrift med kunstig intelligens...",
+            "creating-recipe-from-webpage-data": "Opretter opskrift fra data på hjemmeside...",
+            "downloading-image": "Downloader billede...",
+            "downloading-video": "Downloader video...",
+            "enriching-instructions": "Tilføjer detaljer om skridt...",
+            "extracting-recipe-data": "Udtrækker opskriftsdata...",
+            "fetching-webpage": "Henter hjemmeside...",
+            "organizing-recipe": "Organiserer opskrift...",
+            "reading-images-with-ai": "Læser billeder med AI...",
+            "reading-source-with-ai": "Læser kilden med AI...",
+            "transcribing-audio-with-ai": "Transskriberer lyd med kunstig intelligens...",
+            "translating-recipe": "Oversætter opskrift..."
         }
     },
     "mealplan": {
-        "no-recipes-match-your-rules": "Ingen opskrifter matcher dine regler"
+        "no-recipes-match-your-rules": "Ingen opskrifter matcher dine regler",
+        "entry-type": {
+            "breakfast": "morgenmad",
+            "lunch": "frokost",
+            "dinner": "aftensmad",
+            "side": "tilbehør",
+            "snack": "snack",
+            "drink": "drink",
+            "dessert": "dessert"
+        }
     },
     "user": {
         "user-updated": "Bruger opdateret",
@@ -31,8 +87,10 @@
         "report-deleted": "Rapporten er slettet."
     },
     "exceptions": {
-        "permission_denied": "Du har ikke tilladelse til at udføre denne handling",
+        "permission-denied": "Du har ikke tilladelse til at udføre denne handling",
+        "recursive-recipe-link": "En opskrift kan ikke henvise til sig selv, hverken direkte eller indirekte",
         "no-entry-found": "Siden kunne ikke findes",
+        "rate-limit-error": "AI-udbyderen hastighedsbegrænser forespørgsler. Vent lidt, og prøv igen",
         "integrity-error": "Databaseintegritetsfejl",
         "username-conflict-error": "Dette brugernavn er allerede i brug",
         "email-conflict-error": "Denne e-mail er allerede i brug"
@@ -43,7 +101,44 @@
         "generic-created-with-url": "{name} er oprettet, {url}",
         "generic-updated-with-url": "{name} er blevet opdateret, {url}",
         "generic-duplicated": "{name} er blevet duplikeret",
-        "generic-deleted": "{name} er blevet slettet"
+        "generic-deleted": "{name} er blevet slettet",
+        "logged-out": "Logget ud",
+        "event-title": {
+            "test-message": "Testbesked",
+            "webhook-task": "Webhook-opgave",
+            "recipe-created": "Oprettede opskrift",
+            "recipe-updated": "Opdaterede opskrift",
+            "recipe-deleted": "Slettede opskrift",
+            "user-signup": "Brugertilmelding",
+            "data-migrations": "Overførsler af data",
+            "data-export": "Eksport af data",
+            "data-import": "Import af data",
+            "mealplan-entry-created": "Oprettede madplanspunkt",
+            "mealplan-entry-updated": "Opdaterede madplanspunkt",
+            "mealplan-entry-deleted": "Slettede madplanspunkt",
+            "shopping-list-created": "Oprettede indkøbsliste",
+            "shopping-list-updated": "Opdaterede indkøbsliste",
+            "shopping-list-deleted": "Slettede indkøbsliste",
+            "cookbook-created": "Oprettede kogebog",
+            "cookbook-updated": "Opdaterede kogebog",
+            "cookbook-deleted": "Slettede kogebog",
+            "tag-created": "Oprettede anmærkning",
+            "tag-updated": "Opdaterede anmærkning",
+            "tag-deleted": "Slettede anmærkning",
+            "category-created": "Oprettede kategori",
+            "category-updated": "Opdaterede kategori",
+            "category-deleted": "Slettede kategori",
+            "label-created": "Oprettede etiket",
+            "label-updated": "Opdaterede etiket",
+            "label-deleted": "Slettede etiket"
+        },
+        "test-message-body": "Dette er en testnotifikation fra Mealie",
+        "mealplan-entry-created": "Oprettede madplanspunkt til {date} for {entry_type}",
+        "mealplan-entry-updated": "Opdaterede madplanspunkt til {date} for {entry_type}",
+        "mealplan-entry-deleted": "Slettede madplanspunkt til {date} for {entry_type}",
+        "mealplan-range-entry-created": "Madplanspunkt oprettet fra {date} til {end_date} for {entry_type}",
+        "mealplan-range-entry-updated": "Madplanspunkt opdateret fra {date} til {end_date} for {entry_type}",
+        "mealplan-range-entry-deleted": "Madplanspunkt slettet fra {date} til {end_date} for {entry_type}"
     },
     "datetime": {
         "year": "år|år",

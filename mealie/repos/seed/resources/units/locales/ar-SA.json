@@ -19,7 +19,7 @@
     },
     "fluid-ounce": {
         "name": "أونصة سائل",
-        "plural_name": "أونصة سائل",
+        "plural_name": "أونصات سائل",
         "description": "",
         "abbreviation": "أونصة سائل"
     },
@@ -46,6 +46,18 @@
         "plural_name": "مللي لترات",
         "description": "",
         "abbreviation": "مل"
+    },
+    "centiliter": {
+        "name": "centiliter",
+        "plural_name": "centiliters",
+        "description": "",
+        "abbreviation": "cl"
+    },
+    "deciliter": {
+        "name": "deciliter",
+        "plural_name": "deciliters",
+        "description": "",
+        "abbreviation": "dl"
     },
     "liter": {
         "name": "لتر",
@@ -135,6 +147,36 @@
     "pinch": {
         "name": "رشه",
         "plural_name": "رشاة",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sprig": {
+        "name": "غصن",
+        "plural_name": "أغصان",
+        "description": "",
+        "abbreviation": ""
+    },
+    "slice": {
+        "name": "slice",
+        "plural_name": "slices",
+        "description": "",
+        "abbreviation": ""
+    },
+    "stalk": {
+        "name": "stalk",
+        "plural_name": "stalks",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sheet": {
+        "name": "sheet",
+        "plural_name": "sheets",
+        "description": "",
+        "abbreviation": ""
+    },
+    "drop": {
+        "name": "drop",
+        "plural_name": "drops",
         "description": "",
         "abbreviation": ""
     }

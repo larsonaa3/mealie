@@ -47,6 +47,18 @@
         "description": "",
         "abbreviation": "מ\"ל"
     },
+    "centiliter": {
+        "name": "סנטיליטר",
+        "plural_name": "סנטיליטרים",
+        "description": "",
+        "abbreviation": "ס״ל"
+    },
+    "deciliter": {
+        "name": "deciliter",
+        "plural_name": "deciliters",
+        "description": "",
+        "abbreviation": "dl"
+    },
     "liter": {
         "name": "ליטר",
         "plural_name": "ליטרים",
@@ -135,6 +147,36 @@
     "pinch": {
         "name": "קמצוץ",
         "plural_name": "קמצוצים",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sprig": {
+        "name": "ענף",
+        "plural_name": "ענפים",
+        "description": "",
+        "abbreviation": ""
+    },
+    "slice": {
+        "name": "slice",
+        "plural_name": "slices",
+        "description": "",
+        "abbreviation": ""
+    },
+    "stalk": {
+        "name": "stalk",
+        "plural_name": "stalks",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sheet": {
+        "name": "sheet",
+        "plural_name": "sheets",
+        "description": "",
+        "abbreviation": ""
+    },
+    "drop": {
+        "name": "drop",
+        "plural_name": "drops",
         "description": "",
         "abbreviation": ""
     }

@@ -4,9 +4,9 @@ from collections.abc import Generator
 import sqlalchemy
 from pytest import fixture
 
-from mealie.schema.recipe.recipe import Recipe
-from mealie.schema.recipe.recipe_category import CategoryOut, CategorySave
+from mealie.schema.recipe.recipe import RecipeDraft, RecipeOut
 from mealie.schema.recipe.recipe_ingredient import RecipeIngredient
+from mealie.schema.recipe.recipe_organizers import CategoryOut, CategorySave
 from mealie.schema.recipe.recipe_step import RecipeStep
 from tests.utils.factories import random_string
 from tests.utils.fixture_schemas import TestUser
@@ -32,17 +32,17 @@ def recipe_store():
 def recipe_ingredient_only(unique_user: TestUser):
     database = unique_user.repos
     # Create a recipe
-    recipe = Recipe(
+    recipe = RecipeDraft(
         user_id=unique_user.user_id,
         group_id=unique_user.group_id,
         name=random_string(10),
         recipe_ingredient=[
-            RecipeIngredient(note="Ingredient 1"),
-            RecipeIngredient(note="Ingredient 2"),
-            RecipeIngredient(note="Ingredient 3"),
-            RecipeIngredient(note="Ingredient 4"),
-            RecipeIngredient(note="Ingredient 5"),
-            RecipeIngredient(note="Ingredient 6"),
+            RecipeIngredient(quantity=1, note="Ingredient 1"),
+            RecipeIngredient(quantity=1, note="Ingredient 2"),
+            RecipeIngredient(quantity=1, note="Ingredient 3"),
+            RecipeIngredient(quantity=1, note="Ingredient 4"),
+            RecipeIngredient(quantity=1, note="Ingredient 5"),
+            RecipeIngredient(quantity=1, note="Ingredient 6"),
         ],
     )
 
@@ -57,11 +57,11 @@ def recipe_ingredient_only(unique_user: TestUser):
 @fixture(scope="function")
 def recipes_ingredient_only(unique_user: TestUser):
     database = unique_user.repos
-    recipes: list[Recipe] = []
+    recipes: list[RecipeOut] = []
 
     for _ in range(3):
         # Create a recipe
-        recipe = Recipe(
+        recipe = RecipeDraft(
             user_id=unique_user.user_id,
             group_id=unique_user.group_id,
             name=random_string(10),
@@ -86,7 +86,7 @@ def recipes_ingredient_only(unique_user: TestUser):
 
 
 @fixture(scope="function")
-def recipe_categories(unique_user: TestUser) -> Generator[list[CategoryOut], None, None]:
+def recipe_categories(unique_user: TestUser) -> Generator[list[CategoryOut]]:
     database = unique_user.repos
     models: list[CategoryOut] = []
     for _ in range(3):
@@ -105,9 +105,9 @@ def recipe_categories(unique_user: TestUser) -> Generator[list[CategoryOut], Non
 
 
 @fixture(scope="function")
-def random_recipe(unique_user: TestUser) -> Generator[Recipe, None, None]:
+def random_recipe(unique_user: TestUser) -> Generator[RecipeOut]:
     database = unique_user.repos
-    recipe = Recipe(
+    recipe = RecipeDraft(
         user_id=unique_user.user_id,
         group_id=unique_user.group_id,
         name=random_string(10),

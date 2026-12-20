@@ -1,11 +1,17 @@
+from __future__ import annotations
+
+import datetime as dt
 import uuid
 from datetime import UTC, date, datetime
 from enum import Enum, auto
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from pydantic import UUID4, SerializeAsAny, field_validator
 
 from ...schema._mealie.mealie_model import MealieModel
+
+if TYPE_CHECKING:
+    from mealie.lang.providers import Translator
 
 INTERNAL_INTEGRATION_ID = "mealie_generic_user"
 
@@ -36,6 +42,8 @@ class EventTypes(Enum):
     data_import = auto()
 
     mealplan_entry_created = auto()
+    mealplan_entry_updated = auto()
+    mealplan_entry_deleted = auto()
 
     shopping_list_created = auto()
     shopping_list_updated = auto()
@@ -53,6 +61,10 @@ class EventTypes(Enum):
     category_updated = auto()
     category_deleted = auto()
 
+    label_created = auto()
+    label_updated = auto()
+    label_deleted = auto()
+
 
 class EventDocumentType(Enum):
     generic = "generic"
@@ -68,6 +80,7 @@ class EventDocumentType(Enum):
     recipe_bulk_report = "recipe_bulk_report"
     recipe_timeline_event = "recipe_timeline_event"
     tag = "tag"
+    label = "label"
 
 
 class EventOperation(Enum):
@@ -84,11 +97,11 @@ class EventDocumentDataBase(MealieModel):
     ...
 
 
-class EventMealplanCreatedData(EventDocumentDataBase):
+class EventMealplanData(EventDocumentDataBase):
     document_type: EventDocumentType = EventDocumentType.mealplan
-    operation: EventOperation = EventOperation.create
     mealplan_id: int
     date: date
+    end_date: dt.date | None = None
     recipe_id: UUID4 | None = None
     recipe_name: str | None = None
     recipe_slug: str | None = None
@@ -104,6 +117,11 @@ class EventUserSignupData(EventDocumentDataBase):
 class EventCategoryData(EventDocumentDataBase):
     document_type: EventDocumentType = EventDocumentType.category
     category_id: UUID4
+
+
+class EventLabelData(EventDocumentDataBase):
+    document_type: EventDocumentType = EventDocumentType.label
+    label_id: UUID4
 
 
 class EventCookbookData(EventDocumentDataBase):
@@ -170,8 +188,20 @@ class EventBusMessage(MealieModel):
     body: str = ""
 
     @classmethod
-    def from_type(cls, event_type: EventTypes, body: str = "") -> "EventBusMessage":
-        title = event_type.name.replace("_", " ").title()
+    def from_type(
+        cls,
+        event_type: EventTypes,
+        body: str = "",
+        translator: Translator | None = None,
+    ) -> EventBusMessage:
+        fallback_title = event_type.name.replace("_", " ").title()
+
+        if translator:
+            event_name = event_type.name.replace("_", "-")
+            title = translator.t(f"notifications.event-title.{event_name}", default=fallback_title)
+        else:
+            title = fallback_title
+
         return cls(title=title, body=body)
 
     @field_validator("body")

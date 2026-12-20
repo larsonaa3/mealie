@@ -1,7 +1,6 @@
 import json
 import os
 import tempfile
-import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -10,7 +9,7 @@ from mealie.schema.reports.reports import ReportEntryCreate
 
 from ._migration_base import BaseMigrator
 from .utils.migration_alias import MigrationAlias
-from .utils.migration_helpers import import_image
+from .utils.migration_helpers import extract_zip, migration_budget
 
 
 def _build_ingredient_from_ingredient_data(ingredient_data: dict[str, Any], title: str | None = None) -> dict[str, Any]:
@@ -47,29 +46,10 @@ def extract_instructions_and_ingredients(steps: list[dict[str, Any]]) -> tuple[l
     return instructions, ingredients
 
 
-def _format_time(minutes: int) -> str:
-    # TODO: make this translatable
-    hour_label = "hour"
-    hours_label = "hours"
-    minute_label = "minute"
-    minutes_label = "minutes"
+def parse_times(working_time: int, waiting_time: int) -> tuple[int, int]:
+    """Returns the performTime and totalTime, in minutes"""
 
-    hours, minutes = divmod(minutes, 60)
-    parts: list[str] = []
-
-    if hours:
-        parts.append(f"{int(hours)} {hour_label if hours == 1 else hours_label}")
-    if minutes:
-        parts.append(f"{minutes} {minute_label if minutes == 1 else minutes_label}")
-
-    return " ".join(parts)
-
-
-def parse_times(working_time: int, waiting_time: int) -> tuple[str, str]:
-    """Returns the performTime and totalTime"""
-
-    total_time = working_time + waiting_time
-    return _format_time(working_time), _format_time(total_time)
+    return working_time, working_time + waiting_time
 
 
 class TandoorMigrator(BaseMigrator):
@@ -104,8 +84,8 @@ class TandoorMigrator(BaseMigrator):
 
     def _migrate(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
-            with zipfile.ZipFile(self.archive) as zip_file:
-                zip_file.extractall(tmpdir)
+            budget = migration_budget()
+            extract_zip(self.archive, tmpdir, budget)
 
             source_dir = self.get_zip_base_path(Path(tmpdir))
 
@@ -115,8 +95,7 @@ class TandoorMigrator(BaseMigrator):
                     recipe_dir = str(source_dir.joinpath(f"recipe_{i + 1}"))
                     os.makedirs(recipe_dir)
 
-                    with zipfile.ZipFile(recipe_zip_file) as recipe_zip:
-                        recipe_zip.extractall(recipe_dir)
+                    extract_zip(recipe_zip_file, recipe_dir, budget)
 
                     recipe_source_dir = Path(recipe_dir)
                     try:
@@ -141,7 +120,7 @@ class TandoorMigrator(BaseMigrator):
             results = self.import_recipes_to_database(recipes)
             recipe_lookup = {r.slug: r for r in recipes}
             for slug, recipe_id, status in results:
-                if status:
+                if status and recipe_id:
                     try:
                         r = recipe_lookup.get(slug)
                         if not r or not r.image:
@@ -150,4 +129,4 @@ class TandoorMigrator(BaseMigrator):
                     except StopIteration:
                         continue
 
-                    import_image(r.image, recipe_id)
+                    self.import_image(slug, r.image, recipe_id, extraction_root=source_dir)

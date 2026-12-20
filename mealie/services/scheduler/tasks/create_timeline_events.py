@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, time, timedelta
+from datetime import UTC, datetime
 
 from dateutil.tz import tzlocal
 from pydantic import UUID4
@@ -34,6 +34,7 @@ def _create_mealplan_timeline_events_for_household(
     recipe_id_to_slug_map: dict[UUID4, str] = {}
 
     local_tz = tzlocal()
+    today = event_time.astimezone(local_tz).date()
     mealplans = repos.meals.get_today(tz=local_tz)
     for mealplan in mealplans:
         if not (mealplan.recipe and mealplan.user_id):
@@ -43,33 +44,23 @@ def _create_mealplan_timeline_events_for_household(
         if not user:
             continue
 
-        # TODO: make this translatable
+        # Store the subject as an i18n key reference ("<key>|<name>") instead of a
+        # pre-translated string, so it can be translated into each viewer's locale
+        # at serve time (see mealie/routes/recipe/timeline_events.py)
         if mealplan.entry_type == PlanEntryType.side:
-            event_subject = f"{user.full_name} made this as a side"
-
+            event_subject = f"recipe.made-this-as-side|{user.full_name}"
         else:
-            event_subject = f"{user.full_name} made this for {mealplan.entry_type.value}"
+            event_subject = f"recipe.made-this-for-{mealplan.entry_type.value}|{user.full_name}"
 
-        query_start_time = datetime.combine(datetime.now(UTC).date(), time.min)
-        query_end_time = query_start_time + timedelta(days=1)
-        query = PaginationQuery(
-            query_filter=(
-                f'recipe_id = "{mealplan.recipe_id}" '
-                f'AND timestamp >= "{query_start_time.isoformat()}" '
-                f'AND timestamp < "{query_end_time.isoformat()}" '
-                f'AND subject = "{event_subject}"'
-            )
-        )
-
-        # if this event already exists, don't create it again
-        events = repos.recipe_timeline_events.page_all(pagination=query)
-        if events.items:
-            continue
-
-        # bump up the last made date
         household_to_recipe = household_service.get_household_recipe(mealplan.recipe.slug)
         last_made = household_to_recipe.last_made if household_to_recipe else None
-        if (not last_made or last_made.date() < event_time.date()) and mealplan.recipe_id not in recipes_to_update:
+        last_made_date = last_made.astimezone(local_tz).date() if last_made else None
+
+        # the recipe was already marked as made today, either manually or by a previous run
+        if last_made_date == today:
+            continue
+
+        if (not last_made_date or last_made_date < today) and mealplan.recipe_id not in recipes_to_update:
             recipes_to_update[mealplan.recipe_id] = mealplan.recipe
 
         timeline_events_to_create.append(
@@ -104,7 +95,6 @@ def _create_mealplan_timeline_events_for_household(
 
     for recipe in recipes_to_update.values():
         household_service.set_household_recipe(recipe.slug, HouseholdRecipeUpdate(last_made=event_time))
-        repos.recipes.patch(recipe.slug, {"last_made": event_time})
         event_bus_service.dispatch(
             integration_id=DEFAULT_INTEGRATION_ID,
             group_id=group_id,

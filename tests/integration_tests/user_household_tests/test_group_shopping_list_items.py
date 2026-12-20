@@ -6,8 +6,13 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import UUID4
 
-from mealie.schema.household.group_shopping_list import ShoppingListItemOut, ShoppingListOut
-from mealie.schema.recipe.recipe_ingredient import SaveIngredientFood
+from mealie.schema.household.group_shopping_list import (
+    ShoppingListItemCreate,
+    ShoppingListItemOut,
+    ShoppingListOut,
+    ShoppingListSave,
+)
+from mealie.schema.recipe.recipe_ingredient import IngredientFoodSave, IngredientUnitOut
 from tests import utils
 from tests.utils import api_routes
 from tests.utils.factories import random_int, random_string
@@ -109,7 +114,7 @@ def test_shopping_list_items_auto_assign_label_with_food_without_label(
     api_client: TestClient, unique_user: TestUser, shopping_list: ShoppingListOut
 ):
     database = unique_user.repos
-    food = database.ingredient_foods.create(SaveIngredientFood(name=random_string(10), group_id=unique_user.group_id))
+    food = database.ingredient_foods.create(IngredientFoodSave(name=random_string(10), group_id=unique_user.group_id))
 
     item = create_item(shopping_list.id, food_id=str(food.id))
     response = api_client.post(api_routes.households_shopping_items, json=item, headers=unique_user.token)
@@ -127,7 +132,7 @@ def test_shopping_list_items_auto_assign_label_with_food_with_label(
     database = unique_user.repos
     label = database.group_multi_purpose_labels.create({"name": random_string(10), "group_id": unique_user.group_id})
     food = database.ingredient_foods.create(
-        SaveIngredientFood(name=random_string(10), group_id=unique_user.group_id, label_id=label.id)
+        IngredientFoodSave(name=random_string(10), group_id=unique_user.group_id, label_id=label.id)
     )
 
     item = create_item(shopping_list.id, food_id=str(food.id))
@@ -151,7 +156,7 @@ def test_shopping_list_items_auto_assign_label_with_food_search(
     database = unique_user.repos
     label = database.group_multi_purpose_labels.create({"name": random_string(10), "group_id": unique_user.group_id})
     food = database.ingredient_foods.create(
-        SaveIngredientFood(name=random_string(20), group_id=unique_user.group_id, label_id=label.id)
+        IngredientFoodSave(name=random_string(20), group_id=unique_user.group_id, label_id=label.id)
     )
 
     item = create_item(shopping_list.id)
@@ -641,6 +646,96 @@ def test_shopping_list_items_with_zero_quantity(
     assert len(as_json["listItems"]) == len(normal_items + zero_qty_items) - 1
 
 
+def test_shopping_list_merge_standard_unit(
+    api_client: TestClient, unique_user: TestUser, shopping_list: ShoppingListOut
+):
+    unit_1_cup_data = {"name": random_string(), "standardQuantity": 1, "standardUnit": "cup"}
+    unit_2_cup_data = {"name": random_string(), "standardQuantity": 2, "standardUnit": "cup"}
+    unit_1_out = api_client.post(api_routes.units, json=unit_1_cup_data, headers=unique_user.token)
+    unit_2_out = api_client.post(api_routes.units, json=unit_2_cup_data, headers=unique_user.token)
+
+    unit_1 = IngredientUnitOut.model_validate(unit_1_out.json())
+    unit_2 = IngredientUnitOut.model_validate(unit_2_out.json())
+
+    list_item_1_data = create_item(shopping_list.id, unit_id=str(unit_1.id), note="mealie-food")
+    list_item_2_data = create_item(shopping_list.id, unit_id=str(unit_2.id), note="mealie-food")
+    response = api_client.post(
+        api_routes.households_shopping_items_create_bulk,
+        json=[list_item_1_data, list_item_2_data],
+        headers=unique_user.token,
+    )
+
+    as_json = utils.assert_deserialize(response, 201)
+    assert len(as_json["createdItems"]) == 1
+
+    item_out = as_json["createdItems"][0]
+
+    # should use larger "2 cup" unit (a la "pint")
+    assert item_out["unitId"] == str(unit_2.id)
+    # calculate quantity by summing base "cup" amount and dividing by 2 (a la pints)
+    assert item_out["quantity"] == (list_item_1_data["quantity"] + (list_item_2_data["quantity"] * 2)) / 2
+
+
+def test_shopping_list_merge_standard_unit_different_foods(
+    api_client: TestClient, unique_user: TestUser, shopping_list: ShoppingListOut
+):
+    unit_1_cup_data = {"name": random_string(), "standardQuantity": 1, "standardUnit": "cup"}
+    unit_2_cup_data = {"name": random_string(), "standardQuantity": 2, "standardUnit": "cup"}
+    unit_1_out = api_client.post(api_routes.units, json=unit_1_cup_data, headers=unique_user.token)
+    unit_2_out = api_client.post(api_routes.units, json=unit_2_cup_data, headers=unique_user.token)
+
+    unit_1 = IngredientUnitOut.model_validate(unit_1_out.json())
+    unit_2 = IngredientUnitOut.model_validate(unit_2_out.json())
+
+    list_item_1_data = create_item(shopping_list.id, unit_id=str(unit_1.id), note="mealie-food-1")
+    list_item_2_data = create_item(shopping_list.id, unit_id=str(unit_2.id), note="mealie-food-2")
+    response = api_client.post(
+        api_routes.households_shopping_items_create_bulk,
+        json=[list_item_1_data, list_item_2_data],
+        headers=unique_user.token,
+    )
+
+    as_json = utils.assert_deserialize(response, 201)
+    assert len(as_json["createdItems"]) == 2
+    for in_data, out_data in zip(
+        [list_item_1_data, list_item_2_data], [as_json["createdItems"][0], as_json["createdItems"][1]], strict=True
+    ):
+        assert in_data["quantity"] == out_data["quantity"]
+        assert out_data["unit"]
+        assert in_data["unit_id"] == out_data["unit"]["id"]
+        assert in_data["note"] == out_data["note"]
+
+
+def test_shopping_list_merge_standard_unit_incompatible_units(
+    api_client: TestClient, unique_user: TestUser, shopping_list: ShoppingListOut
+):
+    unit_1_data = {"name": random_string(), "standardQuantity": 1, "standardUnit": "cup"}
+    unit_2_data = {"name": random_string(), "standardQuantity": 2, "standardUnit": "gram"}
+    unit_1_out = api_client.post(api_routes.units, json=unit_1_data, headers=unique_user.token)
+    unit_2_out = api_client.post(api_routes.units, json=unit_2_data, headers=unique_user.token)
+
+    unit_1 = IngredientUnitOut.model_validate(unit_1_out.json())
+    unit_2 = IngredientUnitOut.model_validate(unit_2_out.json())
+
+    list_item_1_data = create_item(shopping_list.id, unit_id=str(unit_1.id), note="mealie-food")
+    list_item_2_data = create_item(shopping_list.id, unit_id=str(unit_2.id), note="mealie-food")
+    response = api_client.post(
+        api_routes.households_shopping_items_create_bulk,
+        json=[list_item_1_data, list_item_2_data],
+        headers=unique_user.token,
+    )
+
+    as_json = utils.assert_deserialize(response, 201)
+    assert len(as_json["createdItems"]) == 2
+    for in_data, out_data in zip(
+        [list_item_1_data, list_item_2_data], [as_json["createdItems"][0], as_json["createdItems"][1]], strict=True
+    ):
+        assert in_data["quantity"] == out_data["quantity"]
+        assert out_data["unit"]
+        assert in_data["unit_id"] == out_data["unit"]["id"]
+        assert in_data["note"] == out_data["note"]
+
+
 def test_shopping_list_item_extras(
     api_client: TestClient, unique_user: TestUser, shopping_list: ShoppingListOut
 ) -> None:
@@ -680,3 +775,177 @@ def test_shopping_list_item_extras(
     assert key_str_2 in extras
     assert extras[key_str_1] == val_str_1
     assert extras[key_str_2] == val_str_2
+
+
+def _create_list_with_items(user: TestUser, item_count: int = 3) -> ShoppingListOut:
+    repos = user.repos
+    shopping_list = repos.group_shopping_lists.create(
+        ShoppingListSave(
+            name=random_string(10),
+            group_id=user.group_id,
+            user_id=user.user_id,
+        ),
+    )
+
+    for _ in range(item_count):
+        repos.group_shopping_list_item.create(ShoppingListItemCreate(**create_item(shopping_list.id)))
+
+    return repos.group_shopping_lists.get_one(shopping_list.id)  # type: ignore
+
+
+def test_shopping_list_items_cannot_update_other_household_items(
+    api_client: TestClient,
+    unique_user: TestUser,
+    h2_user: TestUser,
+) -> None:
+    # h2_user owns a shopping list (different household, same group)
+    h2_list = _create_list_with_items(h2_user)
+    target = h2_list.list_items[0]
+    original_note = target.note
+
+    update_data = create_item(h2_list.id)
+    update_data["id"] = str(target.id)
+
+    # single-item update route
+    response = api_client.put(
+        api_routes.households_shopping_items_item_id(target.id),
+        json=update_data,
+        headers=unique_user.token,
+    )
+    assert response.status_code == 404
+
+    # bulk update route
+    response = api_client.put(
+        api_routes.households_shopping_items,
+        json=[update_data],
+        headers=unique_user.token,
+    )
+    assert response.status_code == 404
+
+    # the item is unchanged when read back by its owner
+    persisted = h2_user.repos.group_shopping_list_item.get_one(target.id)
+    assert persisted is not None
+    assert persisted.note == original_note
+
+
+def test_shopping_list_items_cannot_delete_other_household_items(
+    api_client: TestClient,
+    unique_user: TestUser,
+    h2_user: TestUser,
+) -> None:
+    # h2_user owns a shopping list (different household, same group)
+    h2_list = _create_list_with_items(h2_user)
+    single_target, bulk_target = h2_list.list_items[0], h2_list.list_items[1]
+
+    # single-item delete route
+    response = api_client.delete(
+        api_routes.households_shopping_items_item_id(single_target.id),
+        headers=unique_user.token,
+    )
+    assert response.status_code == 200
+
+    # bulk delete route
+    response = api_client.delete(
+        api_routes.households_shopping_items,
+        params={"ids": [str(bulk_target.id)]},
+        headers=unique_user.token,
+    )
+    assert response.status_code == 200
+
+    # both items still exist for their owner
+    assert h2_user.repos.group_shopping_list_item.get_one(single_target.id) is not None
+    assert h2_user.repos.group_shopping_list_item.get_one(bulk_target.id) is not None
+
+
+@pytest.mark.parametrize("foreign_user_fixture", ["h2_user", "g2_user"])
+def test_shopping_list_items_cannot_create_in_foreign_list(
+    request: pytest.FixtureRequest,
+    api_client: TestClient,
+    unique_user: TestUser,
+    foreign_user_fixture: str,
+) -> None:
+    foreign_user: TestUser = request.getfixturevalue(foreign_user_fixture)
+    victim_list = _create_list_with_items(unique_user)
+
+    single = api_client.post(
+        api_routes.households_shopping_items,
+        json=create_item(victim_list.id),
+        headers=foreign_user.token,
+    )
+    assert single.status_code == 404
+
+    bulk = api_client.post(
+        api_routes.households_shopping_items_create_bulk,
+        json=[create_item(victim_list.id)],
+        headers=foreign_user.token,
+    )
+    assert bulk.status_code == 404
+
+    persisted = unique_user.repos.group_shopping_lists.get_one(victim_list.id)
+    assert persisted is not None
+    assert len(persisted.list_items) == len(victim_list.list_items)
+
+
+@pytest.mark.parametrize("foreign_user_fixture", ["h2_user", "g2_user"])
+def test_shopping_list_items_cannot_move_item_into_foreign_list(
+    request: pytest.FixtureRequest,
+    api_client: TestClient,
+    unique_user: TestUser,
+    foreign_user_fixture: str,
+) -> None:
+    foreign_user: TestUser = request.getfixturevalue(foreign_user_fixture)
+    victim_list = _create_list_with_items(unique_user)
+    own_list = _create_list_with_items(foreign_user, item_count=1)
+    own_item = own_list.list_items[0]
+
+    update_data = create_item(victim_list.id, id=str(own_item.id))
+
+    single = api_client.put(
+        api_routes.households_shopping_items_item_id(own_item.id),
+        json=update_data,
+        headers=foreign_user.token,
+    )
+    assert single.status_code == 404
+
+    bulk = api_client.put(
+        api_routes.households_shopping_items,
+        json=[update_data],
+        headers=foreign_user.token,
+    )
+    assert bulk.status_code == 404
+
+    persisted_item = foreign_user.repos.group_shopping_list_item.get_one(own_item.id)
+    assert persisted_item is not None
+    assert persisted_item.shopping_list_id == own_list.id
+
+    persisted_list = unique_user.repos.group_shopping_lists.get_one(victim_list.id)
+    assert persisted_list is not None
+    assert len(persisted_list.list_items) == len(victim_list.list_items)
+
+
+def test_shopping_list_items_create_and_move_within_own_lists(
+    api_client: TestClient,
+    unique_user: TestUser,
+) -> None:
+    first_list = _create_list_with_items(unique_user, item_count=0)
+    second_list = _create_list_with_items(unique_user, item_count=0)
+
+    # the same list id repeated in one batch must not trip the check
+    response = api_client.post(
+        api_routes.households_shopping_items_create_bulk,
+        json=[create_item(first_list.id), create_item(first_list.id), create_item(second_list.id)],
+        headers=unique_user.token,
+    )
+    collection = utils.assert_deserialize(response, 201)
+    created = collection["createdItems"]
+    assert len(created) == 3
+
+    moved = created[0]
+    moved["shoppingListId"] = str(second_list.id)
+    response = api_client.put(
+        api_routes.households_shopping_items_item_id(moved["id"]),
+        json=moved,
+        headers=unique_user.token,
+    )
+    collection = utils.assert_deserialize(response, 200)
+    assert collection["updatedItems"][0]["shoppingListId"] == str(second_list.id)

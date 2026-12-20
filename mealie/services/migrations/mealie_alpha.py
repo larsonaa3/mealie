@@ -1,15 +1,14 @@
 import contextlib
 import shutil
 import tempfile
-import zipfile
 from pathlib import Path
 
-from mealie.schema.recipe.recipe import Recipe
+from mealie.schema.recipe.recipe import RecipeDraft, RecipeOut
 from mealie.schema.reports.reports import ReportEntryCreate
 
 from ._migration_base import BaseMigrator
 from .utils.migration_alias import MigrationAlias
-from .utils.migration_helpers import MigrationReaders, split_by_comma
+from .utils.migration_helpers import MigrationReaders, extract_zip, split_by_comma
 
 
 class MealieAlphaMigrator(BaseMigrator):
@@ -37,7 +36,7 @@ class MealieAlphaMigrator(BaseMigrator):
         else:
             return potential_path
 
-    def _convert_to_new_schema(self, recipe: dict) -> Recipe:
+    def _convert_to_new_schema(self, recipe: dict) -> RecipeDraft:
         if recipe.get("categories", False):
             recipe["recipeCategory"] = recipe.get("categories")
             del recipe["categories"]
@@ -60,24 +59,23 @@ class MealieAlphaMigrator(BaseMigrator):
         # Reset ID on migration
         recipe["id"] = None
 
-        return Recipe(**recipe)
+        return RecipeDraft(**recipe)
 
     def _migrate(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
-            with zipfile.ZipFile(self.archive) as zip_file:
-                zip_file.extractall(tmpdir)
+            extract_zip(self.archive, tmpdir)
 
             temp_path = self.get_zip_base_path(Path(tmpdir))
-            recipe_lookup: dict[str, Path] = {}
+            # kept in step with `recipes`, so each result can be paired with its source directory
+            source_dirs: list[Path] = []
 
-            recipes: list[Recipe] = []
+            recipes: list[RecipeDraft] = []
             for recipe_json_path in temp_path.rglob("**/recipes/**/[!.]*.json"):
                 try:
                     if (recipe_as_dict := MigrationReaders.json(recipe_json_path)) is not None:
                         recipe = self._convert_to_new_schema(recipe_as_dict)
                         recipes.append(recipe)
-                        slug = recipe_as_dict["slug"]
-                        recipe_lookup[slug] = recipe_json_path.parent
+                        source_dirs.append(recipe_json_path.parent)
                 except Exception as e:
                     self.logger.exception(e)
                     self.report_entries.append(
@@ -90,18 +88,15 @@ class MealieAlphaMigrator(BaseMigrator):
                     )
 
             results = self.import_recipes_to_database(recipes)
-            for slug, recipe_id, status in results:
-                if not status:
+            # the saved slug differs from the source's when a recipe with the same name already exists
+            for (_, recipe_id, status), source_dir in zip(results, source_dirs, strict=True):
+                if not status or not recipe_id:
                     continue
 
-                dest_dir = Recipe.directory_from_id(recipe_id)
-                source_dir = recipe_lookup.get(slug)
+                dest_dir = RecipeOut.directory_from_id(recipe_id)
 
                 if dest_dir.exists():
                     shutil.rmtree(dest_dir)
-
-                if source_dir is None:
-                    continue
 
                 for dir in source_dir.iterdir():
                     if dir.is_dir():

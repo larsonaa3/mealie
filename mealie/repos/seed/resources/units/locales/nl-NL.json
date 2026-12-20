@@ -43,13 +43,25 @@
     },
     "milliliter": {
         "name": "milliliter",
-        "plural_name": "milliliters",
+        "plural_name": "milliliter",
         "description": "",
         "abbreviation": "ml"
     },
+    "centiliter": {
+        "name": "centiliter",
+        "plural_name": "centiliter",
+        "description": "",
+        "abbreviation": "cl"
+    },
+    "deciliter": {
+        "name": "deciliter",
+        "plural_name": "deciliters",
+        "description": "",
+        "abbreviation": "dl"
+    },
     "liter": {
         "name": "liter",
-        "plural_name": "liters",
+        "plural_name": "liter",
         "description": "",
         "abbreviation": "l"
     },
@@ -74,25 +86,25 @@
     },
     "kilogram": {
         "name": "kilogram",
-        "plural_name": "kilogrammen",
+        "plural_name": "kilogram",
         "description": "",
         "abbreviation": "kg"
     },
     "milligram": {
         "name": "milligram",
-        "plural_name": "milligrammen",
+        "plural_name": "milligram",
         "description": "",
         "abbreviation": "mg"
     },
     "splash": {
         "name": "scheutje",
-        "plural_name": "scheutje",
+        "plural_name": "scheutjes",
         "description": "",
         "abbreviation": ""
     },
     "dash": {
         "name": "snufje",
-        "plural_name": "snuif",
+        "plural_name": "snufjes",
         "description": "",
         "abbreviation": ""
     },
@@ -103,8 +115,8 @@
         "abbreviation": ""
     },
     "head": {
-        "name": "hoofd",
-        "plural_name": "hoofden",
+        "name": "krop",
+        "plural_name": "kroppen",
         "description": "",
         "abbreviation": ""
     },
@@ -135,6 +147,36 @@
     "pinch": {
         "name": "snufje",
         "plural_name": "snufjes",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sprig": {
+        "name": "takje",
+        "plural_name": "takjes",
+        "description": "",
+        "abbreviation": ""
+    },
+    "slice": {
+        "name": "plak",
+        "plural_name": "plakken",
+        "description": "",
+        "abbreviation": ""
+    },
+    "stalk": {
+        "name": "stengel",
+        "plural_name": "stengels",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sheet": {
+        "name": "plaat",
+        "plural_name": "platen",
+        "description": "",
+        "abbreviation": ""
+    },
+    "drop": {
+        "name": "druppel",
+        "plural_name": "druppels",
         "description": "",
         "abbreviation": ""
     }

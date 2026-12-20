@@ -4,7 +4,7 @@ from jinja2 import Template
 from pydantic import BaseModel
 
 from mealie.core.root_logger import get_logger
-from mealie.lang import local_provider
+from mealie.lang import get_locale_provider
 from mealie.lang.providers import Translator
 from mealie.services._base_service import BaseService
 
@@ -24,7 +24,7 @@ class EmailTemplate(BaseModel):
     button_text: str
 
     def render_html(self, template: Path) -> str:
-        tmpl = Template(template.read_text())
+        tmpl = Template(template.read_text(), autoescape=True)
 
         return tmpl.render(data=self.model_dump())
 
@@ -34,7 +34,7 @@ class EmailService(BaseService):
         self.templates_dir = CWD / "templates"
         self.default_template = self.templates_dir / "default.html"
         self.sender: ABCEmailSender = sender or DefaultEmailSender()
-        self.translator: Translator = local_provider(locale)
+        self.translator: Translator = get_locale_provider(locale)
 
         super().__init__()
 

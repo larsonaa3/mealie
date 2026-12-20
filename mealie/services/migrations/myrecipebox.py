@@ -3,14 +3,12 @@ import csv
 from pathlib import Path
 from typing import Any
 
-from slugify import slugify
-
-from mealie.schema.recipe.recipe import Recipe
+from mealie.schema.recipe.recipe import RecipeDraft
 from mealie.services.migrations.utils.migration_alias import MigrationAlias
 from mealie.services.scraper import cleaner
 
 from ._migration_base import BaseMigrator
-from .utils.migration_helpers import scrape_image, split_by_line_break, split_by_semicolon
+from .utils.migration_helpers import split_by_line_break, split_by_semicolon
 
 nutrition_map = {
     "carbohydrate": "carbohydrateContent",
@@ -33,9 +31,9 @@ class MyRecipeBoxMigrator(BaseMigrator):
 
         self.key_aliases = [
             MigrationAlias(key="name", alias="title", func=None),
-            MigrationAlias(key="prepTime", alias="preparationTime", func=self.parse_time),
-            MigrationAlias(key="performTime", alias="cookingTime", func=self.parse_time),
-            MigrationAlias(key="totalTime", alias="totalTime", func=self.parse_time),
+            MigrationAlias(key="prepTime", alias="preparationTime", func=None),
+            MigrationAlias(key="performTime", alias="cookingTime", func=None),
+            MigrationAlias(key="totalTime", alias="totalTime", func=None),
             MigrationAlias(key="recipeYield", alias="quantity", func=str),
             MigrationAlias(key="recipeIngredient", alias="ingredients", func=None),
             MigrationAlias(key="recipeInstructions", alias="instructions", func=split_by_line_break),
@@ -45,25 +43,6 @@ class MyRecipeBoxMigrator(BaseMigrator):
             MigrationAlias(key="tags", alias="tags", func=split_by_semicolon),
             MigrationAlias(key="orgURL", alias="source", func=None),
         ]
-
-    def parse_time(self, time: Any) -> str | None:
-        """Converts a time value to a string with minutes"""
-        try:
-            if not time:
-                return None
-            if not (isinstance(time, int) or isinstance(time, float) or isinstance(time, str)):
-                time = str(time)
-
-            if isinstance(time, str):
-                try:
-                    time = int(time)
-                except ValueError:
-                    return time
-
-            unit = self.translator.t("datetime.minute", count=time)
-            return f"{time} {unit}"
-        except Exception:
-            return None
 
     def parse_nutrition(self, input_: Any) -> dict | None:
         if not input_ or not isinstance(input_, str):
@@ -118,27 +97,25 @@ class MyRecipeBoxMigrator(BaseMigrator):
         return row
 
     def _migrate(self) -> None:
-        recipe_image_urls: dict = {}
+        # kept in step with `recipes`, so each result can be paired with its image
+        recipe_image_urls: list[str | None] = []
 
-        recipes: list[Recipe] = []
+        recipes: list[RecipeDraft] = []
         for row in self.extract_rows(self.archive):
             recipe_dict = self.pre_process_row(row)
-            if (title := recipe_dict.get("title")) and (image_url := recipe_dict.get("originalPicture")):
-                try:
-                    slug = slugify(title)
-                    recipe_image_urls[slug] = image_url
-                except Exception:
-                    pass
-
+            # read before cleaning, which may drop or rename keys
+            image_url = recipe_dict.get("originalPicture")
             recipe_model = self.clean_recipe_dictionary(recipe_dict)
             recipes.append(recipe_model)
+            recipe_image_urls.append(image_url)
 
         results = self.import_recipes_to_database(recipes)
-        for slug, recipe_id, status in results:
-            if not status or not (recipe_image_url := recipe_image_urls.get(slug)):
+        # the saved slug differs from the source's when a recipe with the same name already exists
+        for (slug, recipe_id, status), recipe_image_url in zip(results, recipe_image_urls, strict=True):
+            if not status or not recipe_id or not recipe_image_url:
                 continue
 
             try:
-                asyncio.run(scrape_image(recipe_image_url, recipe_id))
+                asyncio.run(self.scrape_image(slug, recipe_image_url, recipe_id))
             except Exception as e:
                 self.logger.error(f"Failed to download image for {slug}: {e}")

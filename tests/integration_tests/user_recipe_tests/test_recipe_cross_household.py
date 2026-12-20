@@ -3,10 +3,13 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from dateutil.parser import parse as parse_dt
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
-from mealie.schema.cookbook.cookbook import SaveCookBook
-from mealie.schema.recipe.recipe import Recipe
-from mealie.schema.recipe.recipe_category import TagSave
+from mealie.db.models.recipe.recipe import RecipeModel
+from mealie.schema.cookbook.cookbook import CookBookSave
+from mealie.schema.recipe.recipe import RecipeDraft
+from mealie.schema.recipe.recipe_organizers import TagSave
+from tests import data
 from tests.utils import api_routes
 from tests.utils.factories import random_string
 from tests.utils.fixture_schemas import TestUser
@@ -200,19 +203,90 @@ def test_delete_recipes_from_other_households(
     assert recipe_json["id"] == h2_recipe_id
 
     response = api_client.delete(api_routes.recipes_slug(recipe_json["slug"]), headers=unique_user.token)
-    if household_lock_recipe_edits:
-        assert response.status_code == 403
+    assert response.status_code == 403
 
-        # confirm the recipe still exists
-        response = api_client.get(api_routes.recipes_slug(h2_recipe_id), headers=unique_user.token)
-        assert response.status_code == 200
-        assert response.json()["id"] == h2_recipe_id
-    else:
-        assert response.status_code == 200
+    # confirm the recipe still exists
+    response = api_client.get(api_routes.recipes_slug(h2_recipe_id), headers=unique_user.token)
+    assert response.status_code == 200
+    assert response.json()["id"] == h2_recipe_id
 
-        # confirm the recipe was deleted
-        response = api_client.get(api_routes.recipes_slug(h2_recipe_id), headers=unique_user.token)
-        assert response.status_code == 404
+
+@pytest.mark.parametrize("is_private_household", [True, False])
+@pytest.mark.parametrize("household_lock_recipe_edits", [True, False])
+def test_admin_delete_recipes_from_other_households(
+    api_client: TestClient,
+    unique_admin: TestUser,
+    h2_user: TestUser,
+    is_private_household: bool,
+    household_lock_recipe_edits: bool,
+):
+    household = h2_user.repos.households.get_one(h2_user.household_id)
+    assert household and household.preferences
+    household.preferences.private_household = is_private_household
+    household.preferences.lock_recipe_edits_from_other_households = household_lock_recipe_edits
+    h2_user.repos.household_preferences.update(household.id, household.preferences)
+
+    response = api_client.post(api_routes.recipes, json={"name": random_string()}, headers=h2_user.token)
+    assert response.status_code == 201
+    h2_recipe = h2_user.repos.recipes.get_one(response.json())
+    assert h2_recipe and h2_recipe.id
+    h2_recipe_id = str(h2_recipe.id)
+
+    response = api_client.get(api_routes.recipes_slug(h2_recipe_id), headers=unique_admin.token)
+    assert response.status_code == 200
+    recipe_json = response.json()
+    assert recipe_json["id"] == h2_recipe_id
+
+    # Admin users should always be able to delete recipes from other households
+    # regardless of household_lock_recipe_edits setting
+    response = api_client.delete(api_routes.recipes_slug(recipe_json["slug"]), headers=unique_admin.token)
+    assert response.status_code == 200
+
+    # confirm the recipe was deleted
+    response = api_client.get(api_routes.recipes_slug(h2_recipe_id), headers=unique_admin.token)
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize("is_private_household", [True, False])
+@pytest.mark.parametrize("household_lock_recipe_edits", [True, False])
+def test_admin_update_recipes_in_other_households(
+    api_client: TestClient,
+    unique_admin: TestUser,
+    h2_user: TestUser,
+    is_private_household: bool,
+    household_lock_recipe_edits: bool,
+):
+    household = h2_user.repos.households.get_one(h2_user.household_id)
+    assert household and household.preferences
+    household.preferences.private_household = is_private_household
+    household.preferences.lock_recipe_edits_from_other_households = household_lock_recipe_edits
+    h2_user.repos.household_preferences.update(household.id, household.preferences)
+
+    original_name = random_string()
+    response = api_client.post(api_routes.recipes, json={"name": original_name}, headers=h2_user.token)
+    assert response.status_code == 201
+    h2_recipe = h2_user.repos.recipes.get_one(response.json())
+    assert h2_recipe and h2_recipe.id
+    h2_recipe_id = h2_recipe.id
+
+    response = api_client.get(api_routes.recipes_slug(h2_recipe_id), headers=unique_admin.token)
+    assert response.status_code == 200
+    recipe = response.json()
+    assert recipe["id"] == str(h2_recipe_id)
+
+    updated_name = random_string()
+    recipe["name"] = updated_name
+
+    # Admin users should always be able to update recipes from other households
+    # regardless of household_lock_recipe_edits setting
+    response = api_client.put(api_routes.recipes_slug(recipe["id"]), json=recipe, headers=unique_admin.token)
+    assert response.status_code == 200
+
+    # confirm the recipe was updated
+    response = api_client.get(api_routes.recipes_slug(recipe["id"]), headers=unique_admin.token)
+    assert response.status_code == 200
+    updated_recipe = response.json()
+    assert updated_recipe["name"] == updated_name != original_name
 
 
 @pytest.mark.parametrize("is_private_household", [True, False])
@@ -239,7 +313,7 @@ def test_user_can_update_last_made_on_other_household(
     dt_1 = datetime.now(tz=UTC)
     dt_2 = dt_1 + timedelta(days=2)
 
-    # set last made for unique_user and make sure it only updates globally and for unique_user
+    # set last made for unique_user and make sure it only updates unique_user's household
     response = api_client.patch(
         api_routes.recipes_slug_last_made(h2_recipe.slug),
         json={"timestamp": dt_2.isoformat()},
@@ -255,11 +329,15 @@ def test_user_can_update_last_made_on_other_household(
     assert response.status_code == 200
     assert response.json()["lastMade"] is None
 
-    recipe = h2_user.repos.recipes.get_one(h2_recipe_slug)
-    assert recipe
-    assert recipe.last_made == dt_2
+    response = api_client.get(api_routes.recipes_slug(h2_recipe_slug), headers=unique_user.token)
+    assert response.status_code == 200
+    assert "lastMade" not in response.json()
+    aggregate_last_made = h2_user.repos.session.scalar(
+        select(RecipeModel.last_made).where(RecipeModel.slug == h2_recipe_slug)
+    )
+    assert aggregate_last_made is None
 
-    # set last made for h2_user and make sure it only updates globally and for h2_user
+    # set last made for h2_user and make sure it only updates h2_user's household
     response = api_client.patch(
         api_routes.recipes_slug_last_made(h2_recipe.slug), json={"timestamp": dt_1.isoformat()}, headers=h2_user.token
     )
@@ -273,18 +351,17 @@ def test_user_can_update_last_made_on_other_household(
     assert response.status_code == 200
     assert (last_made_json := response.json()["lastMade"])
     assert parse_dt(last_made_json) == dt_2
-
-    # this shouldn't have updated since dt_2 is newer than dt_1
-    recipe = h2_user.repos.recipes.get_one(h2_recipe_slug)
-    assert recipe
-    assert recipe.last_made == dt_2
+    aggregate_last_made = h2_user.repos.session.scalar(
+        select(RecipeModel.last_made).where(RecipeModel.slug == h2_recipe_slug)
+    )
+    assert aggregate_last_made is None
 
 
 def test_cookbook_recipes_includes_all_households(api_client: TestClient, unique_user: TestUser, h2_user: TestUser):
     tag = unique_user.repos.tags.create(TagSave(name=random_string(), group_id=unique_user.group_id))
     recipes = unique_user.repos.recipes.create_many(
         [
-            Recipe(
+            RecipeDraft(
                 user_id=unique_user.user_id,
                 group_id=unique_user.group_id,
                 name=random_string(),
@@ -295,7 +372,7 @@ def test_cookbook_recipes_includes_all_households(api_client: TestClient, unique
     )
     other_recipes = h2_user.repos.recipes.create_many(
         [
-            Recipe(
+            RecipeDraft(
                 user_id=h2_user.user_id,
                 group_id=h2_user.group_id,
                 name=random_string(),
@@ -305,7 +382,7 @@ def test_cookbook_recipes_includes_all_households(api_client: TestClient, unique
     )
 
     cookbook = unique_user.repos.cookbooks.create(
-        SaveCookBook(
+        CookBookSave(
             name=random_string(),
             group_id=unique_user.group_id,
             household_id=unique_user.household_id,
@@ -315,7 +392,7 @@ def test_cookbook_recipes_includes_all_households(api_client: TestClient, unique
 
     response = api_client.get(api_routes.recipes, params={"cookbook": cookbook.slug}, headers=unique_user.token)
     assert response.status_code == 200
-    recipes = [Recipe.model_validate(data) for data in response.json()["items"]]
+    recipes = [RecipeDraft.model_validate(data) for data in response.json()["items"]]
 
     fetched_recipe_ids = {recipe.id for recipe in recipes}
     for recipe in recipes:
@@ -326,7 +403,7 @@ def test_cookbook_recipes_includes_all_households(api_client: TestClient, unique
 
 def test_cookbooks_from_other_households(api_client: TestClient, unique_user: TestUser, h2_user: TestUser):
     h2_cookbook = h2_user.repos.cookbooks.create(
-        SaveCookBook(
+        CookBookSave(
             name=random_string(),
             group_id=h2_user.group_id,
             household_id=h2_user.household_id,
@@ -335,3 +412,53 @@ def test_cookbooks_from_other_households(api_client: TestClient, unique_user: Te
 
     response = api_client.get(api_routes.recipes, params={"cookbook": h2_cookbook.slug}, headers=unique_user.token)
     assert response.status_code == 200
+
+
+@pytest.mark.parametrize("is_private_household", [True, False])
+@pytest.mark.parametrize("household_lock_recipe_edits", [True, False])
+def test_update_recipe_image_from_other_households(
+    api_client: TestClient,
+    unique_user: TestUser,
+    h2_user: TestUser,
+    is_private_household: bool,
+    household_lock_recipe_edits: bool,
+):
+    household = unique_user.repos.households.get_one(h2_user.household_id)
+    assert household and household.preferences
+    household.preferences.private_household = is_private_household
+    household.preferences.lock_recipe_edits_from_other_households = household_lock_recipe_edits
+    unique_user.repos.household_preferences.update(household.id, household.preferences)
+
+    response = api_client.post(api_routes.recipes, json={"name": random_string()}, headers=h2_user.token)
+    assert response.status_code == 201
+    h2_recipe = h2_user.repos.recipes.get_one(response.json())
+    assert h2_recipe and h2_recipe.id
+    h2_recipe_id = str(h2_recipe.id)
+
+    response = api_client.get(api_routes.recipes_slug(h2_recipe_id), headers=unique_user.token)
+    assert response.status_code == 200
+    recipe_json = response.json()
+    assert recipe_json["id"] == h2_recipe_id
+    image_version = response.json()["image"]
+
+    data_payload = {"extension": "jpg"}
+    file_payload = {"image": data.images_test_image_1.read_bytes()}
+
+    response = api_client.put(
+        api_routes.recipes_slug_image(recipe_json["slug"]),
+        data=data_payload,
+        files=file_payload,
+        headers=unique_user.token,
+    )
+
+    if household_lock_recipe_edits:
+        assert response.status_code == 403
+        response = api_client.get(api_routes.recipes_slug(h2_recipe_id), headers=unique_user.token)
+        recipe_respons = response.json()
+        assert recipe_respons["image"] == image_version
+
+    else:
+        assert response.status_code == 200
+        response = api_client.get(api_routes.recipes_slug(h2_recipe_id), headers=unique_user.token)
+        recipe_respons = response.json()
+        assert recipe_respons["image"] is not None

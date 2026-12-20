@@ -10,6 +10,9 @@ docs/site/
 *temp/*
 .secret
 frontend/dist/
+frontend/.output/*
+frontend/.yarn/*
+frontend/.yarnrc.yml
 
 dev/code-generation/generated/*
 dev/data/mealie.db-journal
@@ -17,16 +20,20 @@ dev/data/backups/*
 dev/data/debug/*
 dev/data/img/*
 dev/data/migration/*
+dev/data/templates/*
 dev/data/users/*
 dev/data/groups/*
+dev/data/postgres/*
 
 .DS_Store
 node_modules
 
+.pnpm-store
 
-# local env files
+# local files
 .env.local
 .env.*.local
+*.local.*
 
 
 # Log files
@@ -66,8 +73,11 @@ wheels/
 .installed.cfg
 *.egg
 
+# packaged output - temporarily written here by `uv build`
+/mealie-*
+
 # frontend copied into Python module for packaging purposes
-/mealie/frontend/
+/mealie/frontend
 
 # PyInstaller
 #  Usually these files are written by a python script from a template
@@ -163,4 +173,8 @@ lcov.info
 dev/code-generation/openapi.json
 
 .run/
-.task/*
+.dev.env
+frontend/eslint.config.deprecated.js
+
+# Playwright MCP screenshots, snapshots, and console logs
+.playwright-mcp/

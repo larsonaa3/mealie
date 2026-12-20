@@ -2,31 +2,47 @@ import contextlib
 import functools
 import html
 import json
-import operator
+import numbers
 import re
 import typing
 from datetime import datetime, timedelta
+from urllib.parse import urlparse
 
+import isodate
 from slugify import slugify
 
 from mealie.core.root_logger import get_logger
 from mealie.lang.providers import Translator, get_all_translations
-from mealie.schema.recipe.recipe import Recipe
+from mealie.schema.recipe.recipe import MAX_DURATION_SECONDS, RecipeDraft
 from mealie.services.parser_services.parser_utils import extract_quantity_from_string
 
 logger = get_logger("recipe-scraper")
 
+NO_IMAGE = "no image"
+"""Placeholder stored on a recipe that has no image. Not a URL, and must never be fetched."""
+
+
+MATCH_CLOUDINARY_TRANSFORM = re.compile(r"^[a-z]{1,3}_[^,]+(,[a-z]{1,3}_[^,]+)*$")
+""" Matches a Cloudinary transformation path segment `f_auto,q_auto,w_1200,h_640` (parameter names are 1-3 letters) """
+
+
+MATCH_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+""" A bare number, e.g. `30` or `1.5` """
 
 MATCH_DIGITS = re.compile(r"\d+([.,]\d+)?")
 """ Allow for commas as decimals (common in Europe) """
 
-MATCH_ISO_STR = re.compile(
-    r"^P((\d+)Y)?((\d+)M)?((?P<days>\d+)D)?" r"T((?P<hours>\d+)H)?((?P<minutes>\d+)M)?((?P<seconds>\d+(?:\.\d+)?)S)?$",
-)
-""" Match Duration Strings """
+MATCH_GRAMS = re.compile(r"\d\s*(?:g|gm|gr|grams?)\b", re.IGNORECASE)
+""" A quantity in grams, e.g. `0.5 g`, `10g` or `2 grams`, but not `500 mg` """
 
 MATCH_HTML_TAGS = re.compile(r"<[^<]+?>")
 """ Matches HTML tags `<p>Text</p>` -> `Text` """
+
+MATCH_LINE_BREAK_TAGS = re.compile(r"</p\s*>|<br\s*/?>", re.IGNORECASE)
+""" Matches tags that end a line `</p>`, `<br>`, `<br/>` """
+
+MATCH_SPACES_AROUND_NEWLINE = re.compile(r" *\n *")
+""" Matches spaces next to a new line `Text \n Text` -> `Text\nText` """
 
 MATCH_MULTI_SPACE = re.compile(r" +")
 """ Matches multiple spaces `Hello    World` -> `Hello World` """
@@ -35,7 +51,7 @@ MATCH_ERRONEOUS_WHITE_SPACE = re.compile(r"\n\s*\n")
 """ Matches multiple new lines and removes erroneous white space """
 
 
-def clean(recipe_data: Recipe | dict, translator: Translator, url=None) -> Recipe:
+def clean(recipe_data: RecipeDraft | dict, translator: Translator, url=None) -> RecipeDraft:
     """Main entrypoint to clean a recipe extracted from the web
     and format the data into an accectable format for the database
 
@@ -46,18 +62,28 @@ def clean(recipe_data: Recipe | dict, translator: Translator, url=None) -> Recip
         dict: cleaned recipe dictionary
     """
     if not isinstance(recipe_data, dict):
-        # format the recipe like a scraped dictionary
+        # format the recipe like a scraped dictionary. Ingredients are flattened to their display
+        # text, but keep their section titles and the reference ids instruction steps link to,
+        # which are otherwise lost on the way through
         recipe_data_dict = recipe_data.model_dump(by_alias=True)
-        recipe_data_dict["recipeIngredient"] = [ing.display for ing in recipe_data.recipe_ingredient]
+        recipe_data_dict["recipeIngredient"] = [
+            {"note": ing.display, "referenceId": ing.reference_id} | ({"title": ing.title} if ing.title else {})
+            for ing in recipe_data.recipe_ingredient
+        ]
 
         recipe_data = recipe_data_dict
 
     recipe_data["slug"] = slugify(recipe_data.get("name", ""))
     recipe_data["description"] = clean_string(recipe_data.get("description", ""))
 
-    recipe_data["prepTime"] = clean_time(recipe_data.get("prepTime"), translator)
-    recipe_data["performTime"] = clean_time(recipe_data.get("performTime"), translator)
-    recipe_data["totalTime"] = clean_time(recipe_data.get("totalTime"), translator)
+    for time_key in ("prepTime", "performTime", "totalTime"):
+        seconds_key = f"{time_key}Seconds"
+        seconds = clean_duration(recipe_data.get(time_key)) if recipe_data.get(seconds_key) is None else None
+        if seconds is not None:
+            recipe_data[seconds_key] = seconds
+            recipe_data[time_key] = None
+        else:
+            recipe_data[time_key] = clean_time(recipe_data.get(time_key), translator)
 
     recipe_data["recipeServings"], recipe_data["recipeYieldQuantity"], recipe_data["recipeYield"] = clean_yield(
         recipe_data.get("recipeYield")
@@ -71,16 +97,20 @@ def clean(recipe_data: Recipe | dict, translator: Translator, url=None) -> Recip
     recipe_data["notes"] = clean_notes(recipe_data.get("notes"))
     recipe_data["rating"] = clean_int(recipe_data.get("rating"))
 
-    return Recipe(**recipe_data)
+    return RecipeDraft(**recipe_data)
 
 
-def clean_string(text: str | list | int) -> str:
+def clean_string(text: str | list | int | float) -> str:
     """Cleans a string of HTML tags and extra white space"""
     if not isinstance(text, str):
         if isinstance(text, list):
-            text = text[0]
-
-        if isinstance(text, int):
+            if text:
+                return clean_string(text[0])
+            else:
+                text = ""
+        elif text is None:
+            text = ""
+        else:
             text = str(text)
 
     if not text:
@@ -89,15 +119,17 @@ def clean_string(text: str | list | int) -> str:
     text = typing.cast(str, text)  # at this point we know text is a string
 
     cleaned_text = html.unescape(text)
+    cleaned_text = MATCH_LINE_BREAK_TAGS.sub("\n", cleaned_text)
     cleaned_text = MATCH_HTML_TAGS.sub("", cleaned_text)
+    cleaned_text = cleaned_text.replace("\xa0", " ").replace("\t", " ")
     cleaned_text = MATCH_MULTI_SPACE.sub(" ", cleaned_text)
+    cleaned_text = MATCH_SPACES_AROUND_NEWLINE.sub("\n", cleaned_text)
     cleaned_text = MATCH_ERRONEOUS_WHITE_SPACE.sub("\n\n", cleaned_text)
 
-    cleaned_text = cleaned_text.replace("</p>", "\n").replace("\xa0", " ").replace("\t", " ").strip()
-    return cleaned_text
+    return cleaned_text.strip()
 
 
-def clean_image(image: str | list | dict | None = None, default: str = "no image") -> list[str]:
+def clean_image(image: str | list | dict | None = None, default: str = NO_IMAGE) -> list[str]:
     """
     image attempts to parse the image field from a recipe and return a string. Currenty
 
@@ -118,19 +150,84 @@ def clean_image(image: str | list | dict | None = None, default: str = "no image
 
     match image:
         case str(image):
-            return [image]
+            urls = [image]
         case [str(_), *_]:
             # Only return non-null strings in list
-            return [x for x in image if x]
+            urls = [x for x in image if x]
         case [{"url": str(_)}, *_]:
-            return [x["url"] for x in image if "url" in x]
+            urls = [x["url"] for x in image if "url" in x]
         case {"url": str(image)}:
-            return [image]
+            urls = [image]
         case [{"@id": str(_)}, *_]:
-            return [x["@id"] for x in image if "@id" in x]
+            urls = [x["@id"] for x in image if "@id" in x]
         case _:
             logger.exception(f"Unexpected type for image: {type(image)}, {image}")
             return [default]
+
+    return [clean_image_url(url) for url in urls]
+
+
+def clean_image_url(url: str) -> str:
+    """
+    Removes resizing from an image url that would distort the image.
+
+    Cloudinary scales an image to exactly the requested size when both a width and a height
+    are given without a crop mode, so e.g. a 3:2 photo requested as `w_1200,h_640` comes back
+    stretched. Dropping the height keeps the requested width and the original aspect ratio.
+
+    Cloudinary is served from `res.cloudinary.com` and from many sites' own domains, so this
+    goes by the URL's path rather than its host.
+    """
+    parsed = urlparse(url)
+    segments = parsed.path.split("/")
+    # the last segment is the file name, never a transformation
+    for i, segment in enumerate(segments[:-1]):
+        if not MATCH_CLOUDINARY_TRANSFORM.match(segment):
+            continue
+
+        params = segment.split(",")
+        keys = {param.split("_", 1)[0] for param in params}
+        if {"w", "h"} <= keys and "c" not in keys:
+            segments[i] = ",".join(param for param in params if not param.startswith("h_"))
+
+    return parsed._replace(path="/".join(segments)).geturl()
+
+
+def is_how_to_section(entry: typing.Any) -> bool:
+    """schema.org groups steps with `@type: HowToSection`; some sites spell the key `type`."""
+    return isinstance(entry, dict) and "HowToSection" in (entry.get("@type"), entry.get("type"))
+
+
+def _step_heading(instruction: dict) -> str:
+    """Return the step's own heading, which Mealie stores as `summary`.
+
+    schema.org calls it `HowToStep.name`, but sites routinely fill that with a copy of the
+    text, or with the text truncated, so a name the text already opens with is dropped
+    rather than shown twice. This is the rule recipe_scrapers applies to the same field.
+    """
+    if summary := instruction.get("summary"):
+        return clean_string(summary)
+
+    name = instruction.get("name")
+    if not isinstance(name, str) or not name.strip():
+        return ""
+
+    # compare the cleaned forms: a name carrying HTML entities would otherwise sail past
+    # the check against text that has already had them decoded
+    heading = clean_string(name).strip()
+    if not heading:
+        return ""
+
+    # sites also truncate the text into the name (yummly's "Step 1: Preheat oven to 425…"),
+    # and a heading cut off mid word is worse than no heading at all
+    if heading.endswith(("...", "\u2026")):
+        return ""
+
+    text = clean_string(instruction.get("text") or "")
+    if text.casefold().startswith(heading.rstrip(". \u2026").casefold()):
+        return ""
+
+    return heading
 
 
 def clean_instructions(steps_object: list | dict | str, default: list | None = None) -> list[dict]:
@@ -142,14 +239,51 @@ def clean_instructions(steps_object: list | dict | str, default: list | None = N
         TypeError: If the instructions field is not a supported type a TypeError is raised.
 
     Returns:
-        list[dict]: An ordered list of dictionaries with the keys `text`
+        list[dict]: An ordered list of dictionaries with the key `text`, plus `title` on the
+        first step of a named HowToSection, which is where Mealie stores a section heading.
+        Steps from a recipe being cleaned again also keep their links and duration
     """
     if not steps_object:
         return default or []
 
     match steps_object:
-        case [{"text": str()}]:  # Base Case
-            return steps_object
+        case [*_] if any(is_how_to_section(step) for step in steps_object):
+            # HowToSections should have the following layout,
+            # {
+            #  "@type": "HowToSection",
+            #  "name": "Section A",
+            #  "itemListElement": [
+            #    {
+            #      "@type": "HowToStep",
+            #      "text": "Instruction A"
+            #    },
+            # }
+            #
+            # Some sites (e.g. NYT Cooking) emit empty HowToSection placeholders
+            # with no itemListElement key, or use "item" per the schema.org spec.
+            # Use .get() with both fallbacks so those sections are skipped gracefully.
+            steps_object = typing.cast(list, steps_object)
+
+            instructions: list[dict] = []
+            for entry in steps_object:
+                if not is_how_to_section(entry):
+                    # a recipe can open with a few loose steps and only then start
+                    # grouping them, so both kinds share the one list
+                    instructions.extend(clean_instructions([entry]))
+                    continue
+
+                section_steps = clean_instructions(entry.get("itemListElement", entry.get("item", [])))
+                if not section_steps:
+                    continue
+
+                # a section heading lives on the first step of the section (RecipeStep.title),
+                # which is how the frontend groups the steps that follow it
+                if section_title := clean_string(entry.get("name") or entry.get("Name") or ""):
+                    section_steps = [section_steps[0] | {"title": section_title}, *section_steps[1:]]
+
+                instructions.extend(section_steps)
+
+            return instructions
         case [{"text": str()}, *_]:
             # The is the most common case. Most other operations eventually resolve to this
             # match case before being converted to a list of instructions
@@ -161,9 +295,23 @@ def clean_instructions(steps_object: list | dict | str, default: list | None = N
             #
             return [
                 {"text": _sanitize_instruction_text(instruction["text"])}
+                | ({"title": instruction["title"]} if instruction.get("title") else {})
+                | ({"summary": heading} if (heading := _step_heading(instruction)) else {})
+                | ({"ingredientReferences": refs} if (refs := instruction.get("ingredientReferences")) else {})
+                | ({"noteReferences": refs} if (refs := instruction.get("noteReferences")) else {})
+                | ({"durationSeconds": seconds} if (seconds := instruction.get("durationSeconds")) else {})
                 for instruction in steps_object
                 if "text" in instruction and instruction["text"].strip()
             ]
+        case {"text": str()}:
+            # A single step is sometimes passed as a bare dict rather than a list of one
+            #
+            # {"@type": "HowToStep", "text": "Instruction A"}
+            #
+            return clean_instructions([steps_object])
+        case {"@type": "HowToSection"} | {"type": "HowToSection"}:
+            # Likewise, a recipe with only one section may pass that section on its own
+            return clean_instructions([steps_object])
         case {0: {"text": str()}} | {"0": {"text": str()}} | {1: {"text": str()}} | {"1": {"text": str()}}:
             # Some recipes have a dict with a string key representing the index, unsure if these can
             # be an int or not so we match against both. Additionally, we match against both 0 and 1 indexed
@@ -204,25 +352,6 @@ def clean_instructions(steps_object: list | dict | str, default: list | None = N
             return [
                 {"text": _sanitize_instruction_text(instruction)} for instruction in steps_object if instruction.strip()
             ]
-        case [{"@type": "HowToSection"}, *_] | [{"type": "HowToSection"}, *_]:
-            # HowToSections should have the following layout,
-            # {
-            #  "@type": "HowToSection",
-            #  "itemListElement": [
-            #    {
-            #      "@type": "HowToStep",
-            #      "text": "Instruction A"
-            #    },
-            # }
-            #
-            steps_object = typing.cast(list[dict[str, str]], steps_object)
-            return clean_instructions(
-                functools.reduce(
-                    operator.concat,  # type: ignore
-                    [x["itemListElement"] for x in steps_object],
-                    [],
-                )
-            )
         case _:
             raise TypeError(f"Unexpected type for instructions: {type(steps_object)}, {steps_object}")
 
@@ -256,12 +385,27 @@ def _sanitize_instruction_text(line: str | dict) -> str:
     return clean_line
 
 
+def unwrap_text_node(value: typing.Any) -> typing.Any:
+    """
+    schema.org permits any Text subtype wherever a plain string is expected, so an
+    ingredient may arrive as `{"@type": "PronounceableText", "textValue": "1 cup flour"}`
+    rather than `"1 cup flour"`. Instacart emits these. Returns the inner string when the
+    value is such a wrapper, otherwise returns it untouched.
+    """
+    if isinstance(value, dict) and "textValue" in value:
+        text = value.get("textValue")
+        if isinstance(text, str):
+            return text
+    return value
+
+
 def clean_ingredients(ingredients: list | str | None, default: list | None = None) -> list[str | dict]:
     """
     ingredient attempts to parse the ingredients field from a recipe and return a list of
 
     Supported Structures:
         - `["1 cup flour"]` - A list of strings
+        - `[{"@type": "PronounceableText", "textValue": "1 cup flour"}]` - schema.org Text nodes
         - `"1 cup flour"` - A string
         - `None` - returns an empty list
 
@@ -274,6 +418,7 @@ def clean_ingredients(ingredients: list | str | None, default: list | None = Non
         case list(ingredients):
             cleaned_ingredients: list[str | dict] = []
             for ing in ingredients:
+                ing = unwrap_text_node(ing)
                 if isinstance(ing, dict):
                     cleaned_ingredients.append({clean_string(k): clean_string(v) for k, v in ing.items()})
                 else:
@@ -392,15 +537,57 @@ def clean_yield(yields: str | list[str] | None) -> tuple[float, float, str]:
     return servings_qty, yld_qty, yld_str
 
 
-def clean_time(time_entry: str | timedelta | None, translator: Translator) -> None | str:
+def clean_duration(time_entry: typing.Any) -> int | None:
+    """
+    The duration in seconds, when `time_entry` is structured. Anything else returns None,
+    and should be kept as text with `clean_time`.
+
+    Supported Structures:
+        - `"PT1H30M"` - returns 5400
+        - `30` or `"30"` - assumed to be in minutes, returns 1800
+        - `timedelta(hours=1)` - returns 3600
+        - `{"minValue": "PT1H"}` or `["PT1H", ...]` - the first value, returns 3600
+
+    Durations that aren't positive, or don't fit in the database, return None.
+    """
+    match time_entry:
+        case bool():
+            return None
+        case numbers.Number():
+            seconds = float(time_entry) * 60  # type: ignore
+        case str():
+            value = time_entry.strip()
+            if MATCH_NUMBER.fullmatch(value):
+                seconds = float(value) * 60
+            elif (delta := parse_duration(value)) is not None:
+                seconds = delta.total_seconds()
+            else:
+                return None
+        case timedelta():
+            seconds = time_entry.total_seconds()
+        case {"minValue": value}:
+            return clean_duration(value)
+        case [first, *_]:
+            return clean_duration(first)
+        case _:
+            return None
+
+    if not 0 < seconds <= MAX_DURATION_SECONDS:
+        return None
+    return round(seconds) or None
+
+
+def clean_time(time_entry: str | timedelta | int | float | None, translator: Translator) -> None | str:
     """_summary_
 
     Supported Structures:
         - `None` - returns None
         - `"PT1H"` - returns "1 hour"
         - `"PT1H30M"` - returns "1 hour 30 minutes"
+        - `"P1D"` - returns "1 day"
         - `timedelta(hours=1, minutes=30)` - returns "1 hour 30 minutes"
         - `{"minValue": "PT1H30M"}` - returns "1 hour 30 minutes"
+        - `30` - as a `int` or `float` assumed to be in minutes, returns "30 minutes"
 
     Raises:
         TypeError: if the type is not supported a TypeError is raised
@@ -412,17 +599,21 @@ def clean_time(time_entry: str | timedelta | None, translator: Translator) -> No
         return None
 
     match time_entry:
+        case numbers.Number():
+            # type checked by case statement
+            return clean_time(timedelta(minutes=time_entry), translator)  # type: ignore
         case str(time_entry):
             if not time_entry.strip():
                 return None
 
-            try:
-                time_delta_instructionsect = parse_duration(time_entry)
-                return pretty_print_timedelta(time_delta_instructionsect, translator)
-            except ValueError:
+            # Anything that isn't a duration, or is a negative one, is kept as text
+            delta = parse_duration(time_entry)
+            if delta is None or delta < timedelta(0):
                 return str(time_entry)
+            return clean_time(timedelta(seconds=int(delta.total_seconds())), translator)
         case timedelta():
-            return pretty_print_timedelta(time_entry, translator)
+            # A zero or negative duration isn't a time worth showing
+            return pretty_print_timedelta(time_entry, translator) if time_entry > timedelta(0) else None
         case {"minValue": str(value)}:
             return clean_time(value, translator)
         case [str(), *_]:
@@ -431,38 +622,24 @@ def clean_time(time_entry: str | timedelta | None, translator: Translator) -> No
             # TODO: Not sure what to do here
             return str(time_entry)
         case _:
-            logger.warning("[SCRAPER] Unexpected type or structure for variable time_entry")
+            logger.warning(
+                "[SCRAPER] Unexpected type(%s) or structure for variable time_entry: %s", type(time_entry), time_entry
+            )
             return None
 
 
-def parse_duration(iso_duration: str) -> timedelta:
+def parse_duration(value: str) -> timedelta | None:
     """
-    Parses an ISO 8601 duration string into a datetime.timedelta instance.
+    Parses an ISO 8601 duration string, e.g. `"PT1H30M"`, into a timedelta.
 
-    Args:
-        iso_duration: an ISO 8601 duration string.
-
-    Raises:
-        ValueError: if the input string is not a valid ISO 8601 duration string.
+    Returns None if it isn't one, or if it has years or months, which have no fixed length.
     """
+    try:
+        delta = isodate.parse_duration(value.strip().upper())
+    except isodate.ISO8601Error, ValueError:
+        return None
 
-    m = MATCH_ISO_STR.match(iso_duration)
-
-    if m is None:
-        raise ValueError("invalid ISO 8601 duration string")
-
-    # Years and months are not being utilized here, as there is not enough
-    # information provided to determine which year and which month.
-    # Python's time_delta class stores durations as days, seconds and
-    # microseconds internally, and therefore we'd have to
-    # convert parsed years and months to specific number of days.
-
-    times = {"days": 0, "hours": 0, "minutes": 0, "seconds": 0}
-    for unit in times.keys():
-        if m.group(unit):
-            times[unit] = int(float(m.group(unit)))
-
-    return timedelta(**times)
+    return delta if isinstance(delta, timedelta) else None
 
 
 def pretty_print_timedelta(t: timedelta, translator: Translator, max_components=None, max_decimal_places=2):
@@ -509,8 +686,8 @@ def clean_categories(category: str | list) -> list[str]:
         case str(category):
             if not category.strip():
                 return []
-
-            return [category]
+            # Split comma-separated categories
+            return [cat.strip().title() for cat in category.split(",") if cat.strip()]
         case [str(), *_]:
             return [cat.strip().title() for cat in category if cat.strip()]
         case [{"name": str(), "slug": str()}, *_]:
@@ -521,8 +698,25 @@ def clean_categories(category: str | list) -> list[str]:
             # ]
             #
             return [cat["name"] for cat in category if "name" in cat]
+        case int() | float():
+            # Handling for numeric values returned as categories
+            return []
         case _:
             raise TypeError(f"Unexpected type for category: {type(category)}, {category}")
+
+
+def clean_tools(data: typing.Any) -> list[str]:
+    if not isinstance(data, list):
+        data = [data]
+
+    tools = []
+    for tool in data:
+        if isinstance(tool, dict):
+            tool = tool.get("name")
+        if isinstance(tool, str) and tool.strip():
+            tools.append(clean_string(tool))
+
+    return tools
 
 
 def clean_tags(data: str | list[str]) -> list[str]:
@@ -566,8 +760,10 @@ def clean_nutrition(nutrition: dict | None) -> dict[str, str]:
                 output_nutrition[key] = matched_digits.group(0).replace(",", ".")
 
     for key in ["sodiumContent", "cholesterolContent"]:
+        if key not in output_nutrition:
+            continue
         if val := nutrition.get(key, None):
-            if isinstance(val, str) and "m" not in val and "g" in val:
+            if isinstance(val, str) and MATCH_GRAMS.search(val):
                 with contextlib.suppress(AttributeError, TypeError):
                     output_nutrition[key] = str(float(output_nutrition[key]) * 1000)
 

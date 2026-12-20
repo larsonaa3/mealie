@@ -3,10 +3,12 @@ from datetime import UTC, datetime
 import pytest
 from sqlalchemy.orm import Session
 
+from mealie.db.models._model_base import SqlAlchemyBase
 from mealie.repos.all_repositories import get_repositories
 from mealie.repos.repository_factory import AllRepositories
-from mealie.schema.recipe.recipe_ingredient import IngredientUnit, SaveIngredientUnit
+from mealie.schema.recipe.recipe_ingredient import IngredientUnitOut, IngredientUnitSave
 from mealie.schema.response.pagination import OrderDirection, PaginationQuery
+from mealie.schema.response.query_search import SearchFilter
 from mealie.schema.user.user import GroupBase
 from tests.utils.factories import random_int, random_string
 
@@ -22,35 +24,35 @@ def unique_db(session: Session, unique_local_group_id: str):
 
 
 @pytest.fixture()
-def search_units(unique_db: AllRepositories, unique_local_group_id: str) -> list[IngredientUnit]:
+def search_units(unique_db: AllRepositories, unique_local_group_id: str) -> list[IngredientUnitOut]:
     units = [
-        SaveIngredientUnit(
+        IngredientUnitSave(
             group_id=unique_local_group_id,
             name="Tea Spoon",
             abbreviation="tsp",
         ),
-        SaveIngredientUnit(
+        IngredientUnitSave(
             group_id=unique_local_group_id,
             name="Table Spoon",
             abbreviation="tbsp",
         ),
-        SaveIngredientUnit(
+        IngredientUnitSave(
             group_id=unique_local_group_id,
             name="Cup",
         ),
-        SaveIngredientUnit(
+        IngredientUnitSave(
             group_id=unique_local_group_id,
             name="Píñch",
         ),
-        SaveIngredientUnit(
+        IngredientUnitSave(
             group_id=unique_local_group_id,
             name="Unit with a very cool name",
         ),
-        SaveIngredientUnit(
+        IngredientUnitSave(
             group_id=unique_local_group_id,
             name="Unit with a pretty cool name",
         ),
-        SaveIngredientUnit(
+        IngredientUnitSave(
             group_id=unique_local_group_id,
             name="Unit with a correct horse battery staple",
         ),
@@ -59,7 +61,7 @@ def search_units(unique_db: AllRepositories, unique_local_group_id: str) -> list
     # Add a bunch of units for stable randomization
     units.extend(
         [
-            SaveIngredientUnit(group_id=unique_local_group_id, name=f"{random_string()} unit")
+            IngredientUnitSave(group_id=unique_local_group_id, name=f"{random_string()} unit")
             for _ in range(random_int(12, 20))
         ]
     )
@@ -90,7 +92,7 @@ def test_basic_search(
     search: str,
     expected_names: list[str],
     unique_db: AllRepositories,
-    search_units: list[IngredientUnit],  # required so database is populated
+    search_units: list[IngredientUnitOut],  # required so database is populated
 ):
     repo = unique_db.ingredient_units
     pagination = PaginationQuery(page=1, per_page=-1, order_by="created_at", order_direction=OrderDirection.asc)
@@ -107,7 +109,7 @@ def test_basic_search(
 
 def test_fuzzy_search(
     unique_db: AllRepositories,
-    search_units: list[IngredientUnit],  # required so database is populated
+    search_units: list[IngredientUnitOut],  # required so database is populated
 ):
     # this only works on postgres
     if unique_db.session.get_bind().name != "postgresql":
@@ -122,7 +124,7 @@ def test_fuzzy_search(
 
 def test_random_order_search(
     unique_db: AllRepositories,
-    search_units: list[IngredientUnit],  # required so database is populated
+    search_units: list[IngredientUnitOut],  # required so database is populated
 ):
     repo = unique_db.ingredient_units
     pagination = PaginationQuery(
@@ -137,3 +139,35 @@ def test_random_order_search(
         pagination.pagination_seed = str(datetime.now(UTC))
         random_ordered.append(repo.page_all(pagination, search="unit").items)
     assert not all(i == random_ordered[0] for i in random_ordered)
+
+
+@pytest.mark.parametrize(
+    "name, expected",
+    [
+        ("Gluten-Free Bread", "gluten free bread"),
+        ("Mac & Cheese", "mac   cheese"),
+        ("Chicken/Rice Bowl", "chicken rice bowl"),
+        ("Rátàtôuile", "ratatouile"),
+        ("Mom's Pasta", "mom's pasta"),
+    ],
+)
+def test_normalize_strips_punctuation(name: str, expected: str):
+    assert SqlAlchemyBase.normalize(name) == expected
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Gluten-Free Bread",
+        "Mac & Cheese",
+        "Chicken/Rice Bowl",
+        "Rátàtôuile",
+        "Mom's Pasta",
+    ],
+)
+def test_search_normalize_symmetric_with_store_normalize(name: str):
+    """SearchFilter._normalize_search and SqlAlchemyBase.normalize must produce the same
+    output for the same input, otherwise stored values and search queries won't match."""
+    stored = SqlAlchemyBase.normalize(name)
+    searched = SearchFilter._normalize_search(name, normalize_characters=True)
+    assert stored == searched, f"Normalization mismatch for {name!r}: stored={stored!r}, searched={searched!r}"

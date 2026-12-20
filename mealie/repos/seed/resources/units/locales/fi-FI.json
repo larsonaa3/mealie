@@ -15,7 +15,7 @@
         "name": "kupillinen",
         "plural_name": "kupillista",
         "description": "",
-        "abbreviation": "k"
+        "abbreviation": "kp"
     },
     "fluid-ounce": {
         "name": "nesteunssi",
@@ -47,6 +47,18 @@
         "description": "",
         "abbreviation": "ml"
     },
+    "centiliter": {
+        "name": "centiliter",
+        "plural_name": "centiliters",
+        "description": "",
+        "abbreviation": "cl"
+    },
+    "deciliter": {
+        "name": "deciliter",
+        "plural_name": "deciliters",
+        "description": "",
+        "abbreviation": "dl"
+    },
     "liter": {
         "name": "litra",
         "plural_name": "litraa",
@@ -57,14 +69,14 @@
         "name": "pauna",
         "plural_name": "paunaa",
         "description": "",
-        "abbreviation": "lb",
-        "plural_abbreviation": "lbs"
+        "abbreviation": "naula",
+        "plural_abbreviation": "naulaa"
     },
     "ounce": {
         "name": "unssi",
         "plural_name": "unssia",
         "description": "",
-        "abbreviation": "oz"
+        "abbreviation": "unssi"
     },
     "gram": {
         "name": "gramma",
@@ -135,6 +147,36 @@
     "pinch": {
         "name": "hyppysellinen",
         "plural_name": "hyppysellistä",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sprig": {
+        "name": "oksa",
+        "plural_name": "oksaa",
+        "description": "",
+        "abbreviation": ""
+    },
+    "slice": {
+        "name": "slice",
+        "plural_name": "slices",
+        "description": "",
+        "abbreviation": ""
+    },
+    "stalk": {
+        "name": "stalk",
+        "plural_name": "stalks",
+        "description": "",
+        "abbreviation": ""
+    },
+    "sheet": {
+        "name": "sheet",
+        "plural_name": "sheets",
+        "description": "",
+        "abbreviation": ""
+    },
+    "drop": {
+        "name": "drop",
+        "plural_name": "drops",
         "description": "",
         "abbreviation": ""
     }

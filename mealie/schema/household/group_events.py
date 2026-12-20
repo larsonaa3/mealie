@@ -4,6 +4,7 @@ from sqlalchemy.orm.interfaces import LoaderOption
 
 from mealie.db.models.household import GroupEventNotifierModel
 from mealie.schema._mealie import MealieModel
+from mealie.schema._mealie.mealie_model import MealieOutModel
 from mealie.schema.response.pagination import PaginationBase
 
 # =============================================================================
@@ -30,6 +31,8 @@ class GroupEventNotifierOptions(MealieModel):
     data_import: bool = False
 
     mealplan_entry_created: bool = False
+    mealplan_entry_updated: bool = False
+    mealplan_entry_deleted: bool = False
 
     shopping_list_created: bool = False
     shopping_list_updated: bool = False
@@ -47,12 +50,12 @@ class GroupEventNotifierOptions(MealieModel):
     category_updated: bool = False
     category_deleted: bool = False
 
+    label_created: bool = False
+    label_updated: bool = False
+    label_deleted: bool = False
 
-class GroupEventNotifierOptionsSave(GroupEventNotifierOptions):
-    notifier_id: UUID4
 
-
-class GroupEventNotifierOptionsOut(GroupEventNotifierOptions):
+class GroupEventNotifierOptionsOut(GroupEventNotifierOptions, MealieOutModel):
     id: UUID4
     model_config = ConfigDict(from_attributes=True)
 
@@ -78,7 +81,7 @@ class GroupEventNotifierUpdate(GroupEventNotifierSave):
     apprise_url: str | None = None
 
 
-class GroupEventNotifierOut(MealieModel):
+class GroupEventNotifierOut(MealieOutModel):
     id: UUID4
     name: str
     enabled: bool

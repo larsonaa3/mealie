@@ -8,14 +8,15 @@ from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 
 from fastapi.encoders import jsonable_encoder
 from pydantic import UUID4
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.orm.session import Session
+from sqlalchemy.sql.elements import ColumnElement
 
 from mealie.db.db_setup import session_context
 from mealie.db.models.household.webhooks import GroupWebhooksModel
 from mealie.repos.repository_factory import AllRepositories
 from mealie.schema.household.group_events import GroupEventNotifierPrivate
-from mealie.schema.household.webhook import ReadWebhook
+from mealie.schema.household.webhook import WebhookOut
 
 from .event_types import Event, EventDocumentType, EventTypes, EventWebhookData
 from .publisher import ApprisePublisher, PublisherLike, WebhookPublisher
@@ -43,7 +44,7 @@ class EventListenerBase(ABC):
         ...
 
     @contextlib.contextmanager
-    def ensure_session(self) -> Generator[Session, None, None]:
+    def ensure_session(self) -> Generator[Session]:
         """
         ensure_session ensures that a session is available for the caller by checking if a session
         was provided during construction, and if not, creating a new session with the `with_session`
@@ -61,7 +62,7 @@ class EventListenerBase(ABC):
             yield self._session
 
     @contextlib.contextmanager
-    def ensure_repos(self, group_id: UUID4, household_id: UUID4) -> Generator[AllRepositories, None, None]:
+    def ensure_repos(self, group_id: UUID4, household_id: UUID4) -> Generator[AllRepositories]:
         if self._repos is None:
             with self.ensure_session() as session:
                 self._repos = AllRepositories(session, group_id=group_id, household_id=household_id)
@@ -76,8 +77,9 @@ class AppriseEventListener(EventListenerBase):
 
     def get_subscribers(self, event: Event) -> list[str]:
         with self.ensure_repos(self.group_id, self.household_id) as repos:
-            notifiers: list[GroupEventNotifierPrivate] = repos.group_event_notifier.multi_query(
-                {"enabled": True}, override_schema=GroupEventNotifierPrivate
+            notifiers = cast(
+                list[GroupEventNotifierPrivate],
+                repos.group_event_notifier.multi_query({"enabled": True}, override_schema=GroupEventNotifierPrivate),
             )
 
             urls = [notifier.apprise_url for notifier in notifiers if getattr(notifier.options, event.event_type.name)]
@@ -136,7 +138,7 @@ class WebhookEventListener(EventListenerBase):
     def __init__(self, group_id: UUID4, household_id: UUID4) -> None:
         super().__init__(group_id, household_id, WebhookPublisher())
 
-    def get_subscribers(self, event: Event) -> list[ReadWebhook]:
+    def get_subscribers(self, event: Event) -> list[WebhookOut]:
         # we only care about events that contain webhook information
         if not (event.event_type == EventTypes.webhook_task and isinstance(event.document_data, EventWebhookData)):
             return []
@@ -146,25 +148,51 @@ class WebhookEventListener(EventListenerBase):
         )
         return scheduled_webhooks
 
-    def publish_to_subscribers(self, event: Event, subscribers: list[ReadWebhook]) -> None:
+    def publish_to_subscribers(self, event: Event, subscribers: list[WebhookOut]) -> None:
         with self.ensure_repos(self.group_id, self.household_id) as repos:
-            if event.document_data.document_type == EventDocumentType.mealplan:
-                webhook_data = cast(EventWebhookData, event.document_data)
-                meal_repo = repos.meals
-                meal_data = meal_repo.get_meals_by_date_range(
-                    webhook_data.webhook_start_dt, webhook_data.webhook_end_dt
-                )
-                if meal_data:
-                    webhook_data.webhook_body = meal_data
-                    self.publisher.publish(event, [webhook.url for webhook in subscribers])
+            if not isinstance(event.document_data, EventWebhookData):
+                return
 
-    def get_scheduled_webhooks(self, start_dt: datetime, end_dt: datetime) -> list[ReadWebhook]:
+            match event.document_data.document_type:
+                case EventDocumentType.mealplan:
+                    meal_repo = repos.meals
+                    meal_data = meal_repo.get_meals_by_date_range(
+                        event.document_data.webhook_start_dt, event.document_data.webhook_end_dt
+                    )
+                    event.document_data.webhook_body = meal_data or None
+                case _:
+                    if event.event_type is EventTypes.test_message:
+                        # make sure the webhook has a valid body so it gets sent
+                        event.document_data.webhook_body = event.document_data.webhook_body or []
+
+            # Only publish to subscribers if we have a webhook body to send
+            if event.document_data.webhook_body is not None:
+                self.publisher.publish(event, [webhook.url for webhook in subscribers])
+
+    def get_scheduled_webhooks(self, start_dt: datetime, end_dt: datetime) -> list[WebhookOut]:
         """Fetches all scheduled webhooks from the database"""
+        start_time = start_dt.astimezone(UTC).time()
+        end_time = end_dt.astimezone(UTC).time()
+
+        # Webhooks store a time of day, not a datetime, so we compare against the window's time of day.
+        # This means the window can wrap around midnight UTC, which inverts the comparison.
+        time_filter: ColumnElement[bool]
+        if start_time <= end_time:
+            time_filter = and_(
+                GroupWebhooksModel.scheduled_time > start_time,
+                GroupWebhooksModel.scheduled_time <= end_time,
+            )
+        else:
+            # the window spans midnight UTC
+            time_filter = or_(
+                GroupWebhooksModel.scheduled_time > start_time,
+                GroupWebhooksModel.scheduled_time <= end_time,
+            )
+
         with self.ensure_session() as session:
             stmt = select(GroupWebhooksModel).where(
                 GroupWebhooksModel.enabled == True,  # noqa: E712 - required for SQLAlchemy comparison
-                GroupWebhooksModel.scheduled_time > start_dt.astimezone(UTC).time(),
-                GroupWebhooksModel.scheduled_time <= end_dt.astimezone(UTC).time(),
+                time_filter,
                 GroupWebhooksModel.group_id == self.group_id,
                 GroupWebhooksModel.household_id == self.household_id,
             )

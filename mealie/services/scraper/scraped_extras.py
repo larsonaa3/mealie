@@ -3,8 +3,7 @@ from dataclasses import dataclass
 from slugify import slugify
 
 from mealie.repos.repository_factory import AllRepositories
-from mealie.schema.recipe import TagOut
-from mealie.schema.recipe.recipe_category import TagSave
+from mealie.schema.recipe.recipe_organizers import CategoryOut, CategorySave, TagOut, TagSave, ToolOut, ToolSave
 
 
 class NoContextException(Exception):
@@ -19,9 +18,17 @@ class ScraperContext:
 class ScrapedExtras:
     def __init__(self) -> None:
         self._tags: list[str] = []
+        self._categories: list[str] = []
+        self._tools: list[str] = []
 
     def set_tags(self, tags: list[str]) -> None:
         self._tags = tags
+
+    def set_categories(self, categories: list[str]) -> None:
+        self._categories = categories
+
+    def set_tools(self, tools: list[str]) -> None:
+        self._tools = tools
 
     def use_tags(self, ctx: ScraperContext) -> list[TagOut]:
         if not self._tags:
@@ -49,3 +56,57 @@ class ScrapedExtras:
             tags.append(db_tag)
 
         return tags
+
+    def use_categories(self, ctx: ScraperContext) -> list[CategoryOut]:
+        if not self._categories:
+            return []
+
+        repo = ctx.repos.categories
+
+        categories = []
+        seen_category_slugs: set[str] = set()
+        for category in self._categories:
+            slugify_category = slugify(category)
+            if slugify_category in seen_category_slugs:
+                continue
+
+            seen_category_slugs.add(slugify_category)
+
+            # Check if category exists
+            if db_category := repo.get_one(slugify_category, "slug"):
+                categories.append(db_category)
+                continue
+
+            save_data = CategorySave(name=category, group_id=ctx.repos.group_id)
+            db_category = repo.create(save_data)
+
+            categories.append(db_category)
+
+        return categories
+
+    def use_tools(self, ctx: ScraperContext) -> list[ToolOut]:
+        if not self._tools:
+            return []
+
+        repo = ctx.repos.tools
+
+        tools = []
+        seen_tool_slugs: set[str] = set()
+        for tool in self._tools:
+            slugify_tool = slugify(tool)
+            if slugify_tool in seen_tool_slugs:
+                continue
+
+            seen_tool_slugs.add(slugify_tool)
+
+            # Check if tool exists
+            if db_tool := repo.get_one(slugify_tool, "slug"):
+                tools.append(db_tool)
+                continue
+
+            save_data = ToolSave(name=tool, group_id=ctx.repos.group_id)
+            db_tool = repo.create(save_data)
+
+            tools.append(db_tool)
+
+        return tools

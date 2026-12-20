@@ -4,14 +4,12 @@ import random
 from collections.abc import Iterable
 from datetime import UTC, datetime
 from math import ceil
-from typing import Any, Generic, TypeVar
+from typing import Any
 
 from fastapi import HTTPException
 from pydantic import UUID4, BaseModel
-from sqlalchemy import ColumnElement, Select, case, delete, func, nulls_first, nulls_last, select
-from sqlalchemy.orm import InstrumentedAttribute
+from sqlalchemy import ColumnElement, Select, case, delete, func, inspect, nulls_first, nulls_last, select
 from sqlalchemy.orm.session import Session
-from sqlalchemy.sql import sqltypes
 
 from mealie.core.root_logger import get_logger
 from mealie.db.models._model_base import SqlAlchemyBase
@@ -23,23 +21,22 @@ from mealie.schema.response.pagination import (
     PaginationQuery,
     RequestQuery,
 )
-from mealie.schema.response.query_filter import QueryFilterBuilder
 from mealie.schema.response.query_search import SearchFilter
+from mealie.services.query_filter.builder import NonFilterableValueError, QueryFilterBuilder
 
-from ._utils import NOT_SET, NotSet
-
-Schema = TypeVar("Schema", bound=MealieModel)
-Model = TypeVar("Model", bound=SqlAlchemyBase)
-
-T = TypeVar("T", bound="RepositoryGeneric")
+from ._utils import NotSet
 
 
-class RepositoryGeneric(Generic[Schema, Model]):
+class RepositoryGeneric[Schema: MealieModel, Model: SqlAlchemyBase]:
     """A Generic BaseAccess Model method to perform common operations on the database
 
     Args:
-        Generic ([Schema]): Represents the Pydantic Model
-        Generic ([Model]): Represents the SqlAlchemyModel Model
+        Schema: Represents the Pydantic Model
+        Model: Represents the SqlAlchemyModel Model
+
+    Subclasses that coerce their own input (to set slugs, owners and so on) narrow the
+    accepted input of create, update and patch to their own schema. Those overrides
+    carry `# type: ignore[override]` on purpose.
     """
 
     session: Session
@@ -90,13 +87,24 @@ class RepositoryGeneric(Generic[Schema, Model]):
 
     def _filter_builder(self, **kwargs) -> dict[str, Any]:
         dct = {}
-
         if self.group_id:
             dct["group_id"] = self.group_id
+
         if self.household_id:
             dct["household_id"] = self.household_id
 
         return {**dct, **kwargs}
+
+    def _keep_scope(self, entry: Model, new_data: dict) -> dict:
+        """
+        Overwrites the scope fields in `new_data` with the stored values, so an update can't move a row
+        out of the group or household this repo is scoped to.
+        """
+        for field, scope in (("group_id", self.group_id), ("household_id", self.household_id)):
+            if scope and field in new_data:
+                new_data[field] = getattr(entry, field)
+
+        return new_data
 
     def get_all(
         self,
@@ -151,7 +159,11 @@ class RepositoryGeneric(Generic[Schema, Model]):
         return self.session.execute(self._query().filter_by(**fltr)).unique().scalars().one()
 
     def get_one(
-        self, value: str | int | UUID4, key: str | None = None, any_case=False, override_schema=None
+        self,
+        value: str | int | UUID4,
+        key: str | None = None,
+        any_case=False,
+        override_schema=None,
     ) -> Schema | None:
         key = key or self.primary_key
         eff_schema = override_schema or self.schema
@@ -185,15 +197,19 @@ class RepositoryGeneric(Generic[Schema, Model]):
 
         return self.schema.model_validate(new_document)
 
-    def create_many(self, data: Iterable[Schema | dict]) -> list[Schema]:
+    def create_many(self, data: Iterable[Schema | BaseModel | dict]) -> list[Schema]:
         new_documents = []
-        for document in data:
-            document = document if isinstance(document, dict) else document.model_dump()
-            new_document = self.model(session=self.session, **document)
-            new_documents.append(new_document)
+        try:
+            for document in data:
+                document = document if isinstance(document, dict) else document.model_dump()
+                new_document = self.model(session=self.session, **document)
+                new_documents.append(new_document)
 
-        self.session.add_all(new_documents)
-        self.session.commit()
+            self.session.add_all(new_documents)
+            self.session.commit()
+        except Exception:
+            self.session.rollback()
+            raise
 
         for created_document in new_documents:
             self.session.refresh(created_document)
@@ -213,23 +229,27 @@ class RepositoryGeneric(Generic[Schema, Model]):
         new_data = new_data if isinstance(new_data, dict) else new_data.model_dump()
 
         entry = self._query_one(match_value=match_value)
-        entry.update(session=self.session, **new_data)
+        entry.update(session=self.session, **self._keep_scope(entry, new_data))
 
         self.session.commit()
         return self.schema.model_validate(entry)
 
-    def update_many(self, data: Iterable[Schema | dict]) -> list[Schema]:
+    def update_many(self, data: Iterable[Schema | BaseModel | dict]) -> list[Schema]:
         document_data_by_id: dict[str, dict] = {}
         for document in data:
             document_data = document if isinstance(document, dict) else document.model_dump()
             document_data_by_id[document_data["id"]] = document_data
 
-        documents_to_update_query = self._query().filter(self.model.id.in_(list(document_data_by_id.keys())))
+        documents_to_update_query = (
+            self._query()
+            .filter(self.model.id.in_(list(document_data_by_id.keys())))
+            .filter_by(**self._filter_builder())
+        )
         documents_to_update = self.session.execute(documents_to_update_query).unique().scalars().all()
 
         updated_documents = []
         for document_to_update in documents_to_update:
-            data = document_data_by_id[document_to_update.id]  # type: ignore
+            data = self._keep_scope(document_to_update, document_data_by_id[document_to_update.id])  # type: ignore
             document_to_update.update(session=self.session, **data)  # type: ignore
             updated_documents.append(document_to_update)
 
@@ -262,7 +282,7 @@ class RepositoryGeneric(Generic[Schema, Model]):
         return result_as_model
 
     def delete_many(self, values: Iterable) -> list[Schema]:
-        query = self._query().filter(self.model.id.in_(values))
+        query = self._query().filter(self.model.id.in_(values)).filter_by(**self._filter_builder())
         results = self.session.execute(query).unique().scalars().all()
         results_as_model = [self.schema.model_validate(result) for result in results]
 
@@ -286,7 +306,7 @@ class RepositoryGeneric(Generic[Schema, Model]):
     def count_all(self, match_key=None, match_value=None) -> int:
         q = select(func.count(self.model.id))
         if None not in [match_key, match_value]:
-            q = q.filter_by(**{match_key: match_value})
+            q = q.where(getattr(self.model, match_key) == match_value)
         return self.session.scalar(q)
 
     def _count_attribute(
@@ -305,7 +325,13 @@ class RepositoryGeneric(Generic[Schema, Model]):
             q = self._query(override_schema=eff_schema).filter(attribute_name == attr_match)
             return [eff_schema.model_validate(x) for x in self.session.execute(q).scalars().all()]
 
-    def page_all(self, pagination: PaginationQuery, override=None, search: str | None = None) -> PaginationBase[Schema]:
+    def page_all(
+        self,
+        pagination: PaginationQuery,
+        override=None,
+        search: str | None = None,
+        extra_filter: ColumnElement[bool] | None = None,
+    ) -> PaginationBase[Schema]:
         """
         pagination is a method to interact with the filtered database table and return a paginated result
         using the PaginationBase that provides several data points that are needed to manage pagination
@@ -322,6 +348,8 @@ class RepositoryGeneric(Generic[Schema, Model]):
 
         fltr = self._filter_builder()
         q = q.filter_by(**fltr)
+        if extra_filter is not None:
+            q = q.filter(extra_filter)
         if search:
             q = self.add_search_to_query(q, eff_schema, search)
 
@@ -366,14 +394,23 @@ class RepositoryGeneric(Generic[Schema, Model]):
                 self.logger.error(e)
                 raise HTTPException(status_code=400, detail=str(e)) from e
 
-        count_query = select(func.count()).select_from(query.subquery())
+        # Only a join can repeat a row, so a query on the model's table alone needs no DISTINCT. With a
+        # join, distinct on the primary key counts the same rows as distinct on the whole row, without
+        # comparing every column (long text fields included) of every matching row.
+        primary_key = inspect(self.model).primary_key
+        rows = query.order_by(None).with_only_columns(*primary_key)
+        if rows.get_final_froms() != [self.model.__table__]:
+            rows = rows.distinct()
+        count_query = select(func.count()).select_from(rows.subquery())
         count = self.session.scalar(count_query)
         if not count:
             count = 0
 
         # interpret -1 as "get_all"
+        limit: int | None = pagination.per_page
         if pagination.per_page == -1:
             pagination.per_page = count
+            limit = None
 
         try:
             total_pages = ceil(count / pagination.per_page)
@@ -388,22 +425,54 @@ class RepositoryGeneric(Generic[Schema, Model]):
         if pagination.page < 1:
             pagination.page = 1
 
+        offset = (pagination.page - 1) * pagination.per_page
+        # A query that is already ordered (e.g. by search relevance) keeps random as a tiebreaker only,
+        # so it has to go through the full ORDER BY.
+        if pagination.order_by == "random" and not query._order_by_clauses:
+            return self._select_random_page(query, pagination.pagination_seed, offset, limit), count, total_pages
+
         query = self.add_order_by_to_query(query, pagination)
-        return query.limit(pagination.per_page).offset((pagination.page - 1) * pagination.per_page), count, total_pages
+
+        if limit is not None:
+            # Databases can return tied rows in a different order for each page. The primary key makes the order unique.
+            query = query.order_by(*primary_key).limit(limit)
+
+        return query.offset(offset), count, total_pages
+
+    def _shuffled_ids(self, query: Select, seed: str | None) -> list:
+        """
+        All ids the query matches, in a random order that is stable for a given seed.
+
+        Shuffled outside of the database, since not all databases can seed their random function.
+        """
+        ids = self.session.execute(query.with_only_columns(self.model.id)).scalars().all()
+        positions = list(range(len(ids)))
+        random.Random(seed).shuffle(positions)
+
+        shuffled = list(ids)
+        for id_, position in zip(ids, positions, strict=True):
+            shuffled[position] = id_
+        return shuffled
+
+    def _select_random_page(self, query: Select, seed: str | None, offset: int, limit: int | None) -> Select:
+        """
+        Selects one page of a random order by picking the page's ids up front, rather than making the
+        database sort every matching row by a CASE with one branch per row.
+        """
+        page_ids = self._shuffled_ids(query, seed)[offset : None if limit is None else offset + limit]
+        query = query.filter(self.model.id.in_(page_ids))
+        if not page_ids:
+            return query
+
+        return query.order_by(case({id_: i for i, id_ in enumerate(page_ids)}, value=self.model.id))
 
     def add_order_attr_to_query(
         self,
         query: Select,
-        order_attr: InstrumentedAttribute,
+        order_attr: ColumnElement,
         order_dir: OrderDirection,
         order_by_null: OrderByNullPosition | None,
     ) -> Select:
-        order_attr = self.column_aliases.get(order_attr.key, order_attr)
-
-        # queries handle uppercase and lowercase differently, which is undesirable
-        if isinstance(order_attr.type, sqltypes.String):
-            order_attr = func.lower(order_attr)
-
         if order_dir is OrderDirection.asc:
             order_attr = order_attr.asc()
         elif order_dir is OrderDirection.desc:
@@ -423,16 +492,11 @@ class RepositoryGeneric(Generic[Schema, Model]):
         elif request_query.order_by == "random":
             # randomize outside of database, since not all db's can set random seeds
             # this solution is db-independent & stable to paging
-            temp_query = query.with_only_columns(self.model.id)
-            allids = self.session.execute(temp_query).scalars().all()  # fast because id is indexed
-            if not allids:
+            shuffled_ids = self._shuffled_ids(query, request_query.pagination_seed)
+            if not shuffled_ids:
                 return query
 
-            order = list(range(len(allids)))
-            random.seed(request_query.pagination_seed)
-            random.shuffle(order)
-            random_dict = dict(zip(allids, order, strict=True))
-            case_stmt = case(random_dict, value=self.model.id)
+            case_stmt = case({id_: i for i, id_ in enumerate(shuffled_ids)}, value=self.model.id)
             return query.order_by(case_stmt)
 
         else:
@@ -446,13 +510,22 @@ class RepositoryGeneric(Generic[Schema, Model]):
                         order_by = order_by_val
                         order_dir = request_query.order_direction
 
-                    _, order_attr, query = QueryFilterBuilder.get_model_and_model_attr_from_attr_string(
-                        order_by, self.model, query=query
+                    order_attr = QueryFilterBuilder.get_order_attr(
+                        order_by,
+                        self.model,
+                        descending=order_dir is OrderDirection.desc,
+                        column_aliases=self.column_aliases,
                     )
 
                     query = self.add_order_attr_to_query(
                         query, order_attr, order_dir, request_query.order_by_null_position
                     )
+
+                except NonFilterableValueError as e:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f'Invalid order_by statement "{request_query.order_by}": {e.message}',
+                    ) from e
 
                 except ValueError as e:
                     raise HTTPException(
@@ -467,7 +540,7 @@ class RepositoryGeneric(Generic[Schema, Model]):
         return search_filter.filter_query_by_search(query, schema, self.model)
 
 
-class GroupRepositoryGeneric(RepositoryGeneric[Schema, Model]):
+class GroupRepositoryGeneric[Schema: MealieModel, Model: SqlAlchemyBase](RepositoryGeneric[Schema, Model]):
     def __init__(
         self,
         session: Session,
@@ -478,12 +551,12 @@ class GroupRepositoryGeneric(RepositoryGeneric[Schema, Model]):
         group_id: UUID4 | None | NotSet,
     ) -> None:
         super().__init__(session, primary_key, sql_model, schema)
-        if group_id is NOT_SET:
+        if isinstance(group_id, NotSet):
             raise ValueError("group_id must be set")
-        self._group_id = group_id if group_id else None
+        self._group_id = group_id or None
 
 
-class HouseholdRepositoryGeneric(RepositoryGeneric[Schema, Model]):
+class HouseholdRepositoryGeneric[Schema: MealieModel, Model: SqlAlchemyBase](RepositoryGeneric[Schema, Model]):
     def __init__(
         self,
         session: Session,
@@ -495,10 +568,10 @@ class HouseholdRepositoryGeneric(RepositoryGeneric[Schema, Model]):
         household_id: UUID4 | None | NotSet,
     ) -> None:
         super().__init__(session, primary_key, sql_model, schema)
-        if group_id is NOT_SET:
+        if isinstance(group_id, NotSet):
             raise ValueError("group_id must be set")
-        self._group_id = group_id if group_id else None
+        self._group_id = group_id or None
 
-        if household_id is NOT_SET:
+        if isinstance(household_id, NotSet):
             raise ValueError("household_id must be set")
-        self._household_id = household_id if household_id else None
+        self._household_id = household_id or None

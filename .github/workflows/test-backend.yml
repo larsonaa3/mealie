@@ -2,6 +2,10 @@ name: Backend Lint and Test
 
 on:
   workflow_call:
+    inputs:
+      ref:
+        required: false
+        type: string
 
 jobs:
   tests:
@@ -9,6 +13,10 @@ jobs:
 
     env:
       PRODUCTION: false
+      # Install from the committed lockfile; never re-resolve. The rolling
+      # `exclude-newer` cooling window (pyproject [tool.uv]) would otherwise make
+      # every uv command re-resolve and fail on in-window pins.
+      UV_FROZEN: "1"
 
     strategy:
       fail-fast: true
@@ -24,49 +32,47 @@ jobs:
           POSTGRES_USER: mealie
           POSTGRES_PASSWORD: mealie
           POSTGRES_DB: mealie
-        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
         ports:
           - 5432:5432
       ldap:
         image: rroemhild/test-openldap
+        options: --health-interval 2s --health-timeout 5s --health-retries 15
         ports:
           - 10389:10389
           - 10636:10636
 
     # Steps
     steps:
-      - name: Install Task
-        uses: arduino/setup-task@v2
-        with:
-          version: 3.x
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up python
-        uses: actions/setup-python@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          python-version: "3.12"
+          ref: ${{ inputs.ref || github.sha }}
 
-      - name: Install Poetry
-        uses: snok/install-poetry@v1
+      - name: Set up tools
+        uses: ./.github/actions/setup-tools
         with:
-          virtualenvs-create: true
-          virtualenvs-in-project: true
+          tools: python uv pipx:semgrep
+
+      # Catches a lockfile resolved by an out-of-date uv, which silently ignores
+      # the `exclude-newer` cooling window instead of erroring. UV_FROZEN must be
+      # cleared here: for `uv lock` it means --check-exists, which conflicts with --check.
+      - name: Verify lockfile matches pyproject.toml
+        run: env -u UV_FROZEN uv lock --check
 
       - name: Load cached venv
-        id: cached-poetry-dependencies
-        uses: actions/cache@v4
+        id: cached-python-dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
+          # The venv links to the mise Python, so a Python change in mise.toml must miss the cache
           path: .venv
-          key: venv-${{ runner.os }}-${{ hashFiles('**/poetry.lock') }}
+          key: venv-${{ runner.os }}-${{ matrix.Database }}-${{ hashFiles('**/uv.lock', 'mise.toml') }}
 
       - name: Check venv cache
         id: cache-validate
-        if: steps.cached-poetry-dependencies.outputs.cache-hit == 'true'
+        if: steps.cached-python-dependencies.outputs.cache-hit == 'true'
         run: |
-          echo "import fastapi;print('venv good?')" > test.py && poetry run python test.py && echo "cache-hit-success=true" >> $GITHUB_OUTPUT
+          echo "import fastapi;print('venv good?')" > test.py && uv run python test.py && echo "cache-hit-success=true" >> $GITHUB_OUTPUT
           rm test.py
         continue-on-error: true
 
@@ -74,21 +80,35 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install libsasl2-dev libldap2-dev libssl-dev
-          poetry install
-          poetry add "psycopg2-binary==2.9.9"
-        if: steps.cached-poetry-dependencies.outputs.cache-hit != 'true' || steps.cache-validate.outputs.cache-hit-success != 'true'
+          if [ "${{ matrix.Database }}" = "postgres" ]; then
+            uv sync --group dev --extra pgsql
+          else
+            uv sync --group dev
+          fi
+        if: steps.cached-python-dependencies.outputs.cache-hit != 'true' || steps.cache-validate.outputs.cache-hit-success != 'true'
 
-      - name: Formatting (Ruff)
-        run: |
-          poetry run ruff format . --check
+      # Database-independent, so only run once
+      - name: Load cached pre-commit hooks
+        if: matrix.Database == 'sqlite'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
 
-      - name: Lint (Ruff)
+      - name: Lint and Format (pre-commit)
+        if: matrix.Database == 'sqlite'
         run: |
-          task py:lint
+          uv run pre-commit run --all-files --show-diff-on-failure --color=always
 
       - name: Mypy Typecheck
+        if: matrix.Database == 'sqlite'
         run: |
-          task py:mypy
+          mise run py:mypy
+
+      - name: Semgrep (authz and XSS rules)
+        if: matrix.Database == 'sqlite'
+        run: |
+          mise run py:semgrep
 
       - name: Pytest
         env:
@@ -107,4 +127,4 @@ jobs:
           LDAP_NAME_ATTRIBUTE: cn
           LDAP_MAIL_ATTRIBUTE: mail
         run: |
-          task py:test
+          mise run py:test
