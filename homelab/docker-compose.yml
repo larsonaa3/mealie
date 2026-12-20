@@ -1,14 +1,15 @@
-# Mealie for a home server: Mealie + PostgreSQL, with an optional Cloudflare Tunnel
-# so you can reach it from anywhere without opening ports on your router.
+# Mealie for a home server: Mealie + PostgreSQL + Ollama (local AI), with optional
+# Whisper (video transcription) and Cloudflare Tunnel (access from anywhere).
 #
 #   cp .env.example .env    # then fill in the values
-#   docker compose up -d                          # local network only
-#   docker compose --profile tunnel up -d         # also expose via Cloudflare Tunnel
+#   docker compose up -d                                   # Mealie + Ollama
+#   docker compose --profile whisper up -d                 # + local video transcription
+#   docker compose --profile tunnel --profile whisper up -d   # + Cloudflare Tunnel
 
 services:
   mealie:
     # Check https://github.com/mealie-recipes/mealie/releases for the newest tag before first run.
-    image: ghcr.io/mealie-recipes/mealie:${MEALIE_VERSION:-v2.8.0}
+    image: ghcr.io/mealie-recipes/mealie:${MEALIE_VERSION:-v3.33.0}
     container_name: mealie
     restart: unless-stopped
     ports:
@@ -31,10 +32,8 @@ services:
       POSTGRES_SERVER: postgres
       POSTGRES_PORT: 5432
       POSTGRES_DB: mealie
-      # AI features: import from photos, fall back to AI when a website has no structured recipe,
-      # and smarter ingredient parsing. Leave blank to disable.
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o}
+      # AI providers (Ollama, Whisper) are configured in the web UI:
+      # Group Settings -> AI. See README.md.
     depends_on:
       postgres:
         condition: service_healthy
@@ -55,6 +54,33 @@ services:
       interval: 30s
       timeout: 20s
       retries: 3
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: mealie-ollama
+    restart: unless-stopped
+    volumes:
+      - ./data/ollama:/root/.ollama
+    environment:
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-10m}   # unload the model from RAM when idle
+      OLLAMA_CONTEXT_LENGTH: ${OLLAMA_CONTEXT_LENGTH:-16384}  # long recipe pages need a big context
+    # NVIDIA GPU? Install the NVIDIA Container Toolkit and uncomment:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  # OpenAI-compatible Whisper server, for videos that have no subtitles.
+  whisper:
+    image: ghcr.io/speaches-ai/speaches:latest-cpu
+    container_name: mealie-whisper
+    restart: unless-stopped
+    profiles: ["whisper"]
+    volumes:
+      - ./data/whisper:/home/ubuntu/.cache/huggingface/hub
 
   cloudflared:
     image: cloudflare/cloudflared:latest

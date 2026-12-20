@@ -20,21 +20,60 @@ Open `http://<server-ip>:9925`. Default login: `changeme@example.com` / `MyPassw
 Install Tailscale on the server and your phone/laptop, then open `http://<server-tailscale-name>:9925`.
 Only your own devices can reach it.
 
-## 3. Adding recipes
+## 3. Local AI with Ollama (no OpenAI key needed)
+Mealie works with any OpenAI-compatible API, and Ollama provides one. Everything runs on your server, free.
+
+**Pick a model.** It must handle images (for photo imports) and fit in your RAM:
+
+| Model | Download | RAM needed | Notes |
+|---|---|---|---|
+| `gemma3:4b` | ~3.3 GB | ~6 GB | **Start here.** One model for text and photos. |
+| `qwen2.5vl:7b` | ~6 GB | ~10 GB | Better at handwriting and messy cookbook scans. |
+
+Newer small vision models come out often: check https://ollama.com/search?c=vision.
+
+```bash
+docker compose exec ollama ollama pull gemma3:4b
+```
+
+**Connect it in Mealie.** Go to *Group Settings → AI* and add a provider:
+
+| Field | Value |
+|---|---|
+| Name | `Ollama` |
+| Base URL | `http://ollama:11434/v1` |
+| API key | `ollama` (any text; Mealie requires one, Ollama ignores it) |
+| Model | `gemma3:4b` |
+
+Set it as the **default provider** and the **image provider**, then click **Test**.
+
+**Video imports (optional).** Ollama can't transcribe audio, so add a small Whisper server:
+```bash
+docker compose --profile whisper up -d
+docker run --rm --network homelab_default curlimages/curl -X POST \
+  http://whisper:8000/v1/models/Systran/faster-whisper-small    # one-time model download
+```
+Then add a second provider: Base URL `http://whisper:8000/v1`, API key `whisper`,
+Model `Systran/faster-whisper-small`. Set it as the **audio provider**.
+Videos that have subtitles (most YouTube videos) skip transcription and use the subtitles.
+
+**What to expect from a small local model**
+- **Speed:** with CPU only, a photo or video import takes about 30 seconds to a few minutes. A GPU makes it near-instant (see the commented block in `docker-compose.yml`).
+- **Accuracy:** good on typed and printed recipes, weaker on messy handwriting. Check the result before saving. If handwriting is poor, try `qwen2.5vl:7b`.
+- **Timeouts:** each provider has a 300-second timeout. Raise it in the provider settings if a slow server cuts off imports.
+
+## 4. Adding recipes
 | Method | How |
 |---|---|
 | Manual | **+ Create → Create Recipe** |
-| Website link | **+ Create → Import from URL** (bulk URL import also available). Works on most recipe sites; with an OpenAI key, sites without structured data are read by AI. |
-| Photo of a recipe card / cookbook page | **+ Create → Create from Image** (needs `OPENAI_API_KEY`). Handwriting works. |
-| From your phone | Install Mealie as a PWA (browser → "Add to Home Screen"); on Android, share a link straight to it. iOS: use the Shortcut in the Mealie docs. |
-| Video | See note below. |
+| Website link | **+ Create → Import from URL**. If a site has no structured recipe data, AI reads the page. |
+| Photo(s) of a recipe card or cookbook page | **+ Create → Import with AI** → add images. Several photos count as pages of one recipe. |
+| Video (YouTube, Instagram, TikTok…) | **+ Create → Import with AI** → paste the link (needs an audio provider). |
+| Pasted text / notes | **+ Create → Import with AI** → paste into Content |
+| From your phone | Install Mealie as a PWA (browser → "Add to Home Screen"). On Android, share links straight to it. |
 
-**Video links:** pasting a YouTube/TikTok/Instagram link into Import from URL only works when the recipe is written in the
-page/description. Recipes that are only spoken in the video are not handled yet. That would be a custom feature
-(transcript → AI → recipe).
-
-## 4. Backups
-Everything lives in `homelab/data/`. Mealie also has **Settings → Backups** (one-click zip). Copy either off the server regularly.
+## 5. Backups
+Everything lives in `homelab/data/` (`data/ollama` is just downloaded models and can be re-pulled). Mealie also has **Settings → Backups** (one-click zip). Copy either off the server regularly.
 
 ## Updating
 Read the release notes, bump `MEALIE_VERSION` in `.env`, then `docker compose pull && docker compose up -d`.
