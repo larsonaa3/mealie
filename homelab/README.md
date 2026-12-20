@@ -89,7 +89,28 @@ Videos that have subtitles (most YouTube videos) skip transcription and use the 
 | Pasted text / notes | **+ Create → Import with AI** → paste into Content |
 | From your phone | Install Mealie as a PWA (browser → "Add to Home Screen"). On Android, share links straight to it. |
 
-## 5. Backups
+## 5. Importing from Airtable
+Export each Airtable view as CSV (view menu → **Download CSV**). Then, in Mealie, go to
+**Profile → API Tokens** and create a token.
+
+```bash
+cd homelab
+export MEALIE_TOKEN=<your token>
+uv run airtable_import.py Recipes.csv --url http://localhost:9925 --dry-run   # preview, changes nothing
+uv run airtable_import.py Recipes.csv --url http://localhost:9925             # import
+uv run airtable_import.py Recipes.csv --url http://localhost:9925 --ai        # also read photo/video-only rows with AI
+```
+(`uv` installs `requests` automatically. Without uv: `pip install requests` and use `python3`.)
+
+- **Photo links expire.** Airtable attachment links in a CSV only work for a few hours. The script prints
+  the expiry time; if it has passed, download a fresh CSV.
+- Recipes that already exist (same name) are skipped, so it's safe to re-run. Use `--only "name"` for one recipe.
+- Ingredients and steps are split from your text automatically. The original text is kept as a note on each recipe.
+  Afterwards, open a recipe → **Edit → Parse** to turn ingredient lines into amounts, units and foods.
+- `--ai` sends only the rows with no recipe text (just a screenshot or video link) through Import with AI.
+  `--ai-all` sends every row through AI instead of the built-in splitter.
+
+## 6. Backups
 Everything lives in `homelab/data/` (`data/ollama` is just downloaded models and can be re-pulled). Mealie also has **Settings → Backups** (one-click zip). Copy either off the server regularly.
 
 ## Updating
