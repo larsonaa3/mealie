@@ -47,6 +47,23 @@ docker compose exec ollama ollama pull gemma3:4b
 
 Set it as the **default provider** and the **image provider**, then click **Test**.
 
+**Using an NVIDIA GPU (e.g. GTX 1080, 8 GB VRAM)**
+1. Driver: Pascal cards (GTX 10-series) are only supported up to the **580** driver branch. Newer
+   branches drop them, so install `nvidia-driver-580` (or your distro's 580 "legacy" package) and hold it there.
+   Check with `nvidia-smi`.
+2. Install the NVIDIA Container Toolkit, run `sudo nvidia-ctk runtime configure --runtime=docker`, and restart Docker.
+3. Uncomment the `deploy:` GPU block under `ollama` in `docker-compose.yml`, then `docker compose up -d`.
+4. Run an import, then `docker compose exec ollama ollama ps`. The PROCESSOR column should say `100% GPU`.
+   If it shows a CPU/GPU split, the model plus context doesn't fit in VRAM: lower `OLLAMA_CONTEXT_LENGTH`
+   to `8192` in `.env`, or use a smaller model.
+
+With 8 GB of VRAM, a ~7-8B vision model at the default 4-bit size fits (for example `qwen2.5vl:7b`, or a newer
+Qwen vision model of similar size; use an *instruct* tag rather than a *thinking* one, which is slower).
+
+**Ollama installed on the host instead of in Docker?** Comment out the `ollama` service, make Ollama listen
+on all interfaces (`OLLAMA_HOST=0.0.0.0` in its systemd service), and use Base URL
+`http://host.docker.internal:11434/v1` in Mealie.
+
 **Video imports (optional).** Ollama can't transcribe audio, so add a small Whisper server:
 ```bash
 docker compose --profile whisper up -d

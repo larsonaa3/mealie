@@ -34,6 +34,10 @@ services:
       POSTGRES_DB: mealie
       # AI providers (Ollama, Whisper) are configured in the web UI:
       # Group Settings -> AI. See README.md.
+    # Lets Mealie reach an Ollama installed directly on the host (not in Docker)
+    # at http://host.docker.internal:11434/v1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       postgres:
         condition: service_healthy
