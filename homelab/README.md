@@ -64,15 +64,8 @@ Qwen vision model of similar size; use an *instruct* tag rather than a *thinking
 on all interfaces (`OLLAMA_HOST=0.0.0.0` in its systemd service), and use Base URL
 `http://host.docker.internal:11434/v1` in Mealie.
 
-**Video imports (optional).** Ollama can't transcribe audio, so add a small Whisper server:
-```bash
-docker compose --profile whisper up -d
-docker run --rm --network homelab_default curlimages/curl -X POST \
-  http://whisper:8000/v1/models/Systran/faster-whisper-small    # one-time model download
-```
-Then add a second provider: Base URL `http://whisper:8000/v1`, API key `whisper`,
-Model `Systran/faster-whisper-small`. Set it as the **audio provider**.
-Videos that have subtitles (most YouTube videos) skip transcription and use the subtitles.
+**Video imports (optional).** Ollama can't turn speech into text, so video imports need a small
+Whisper server. See [Importing from videos](#6-importing-from-videos) below.
 
 **What to expect from a small local model**
 - **Speed:** with CPU only, a photo or video import takes about 30 seconds to a few minutes. A GPU makes it near-instant (see the commented block in `docker-compose.yml`).
@@ -87,7 +80,7 @@ Videos that have subtitles (most YouTube videos) skip transcription and use the 
 | Photo(s) of a recipe card or cookbook page | **+ Create → Import with AI** → add images. Several photos count as pages of one recipe. |
 | Video (YouTube, Instagram, TikTok…) | **+ Create → Import with AI** → paste the link (needs an audio provider). |
 | Pasted text / notes | **+ Create → Import with AI** → paste into Content |
-| From your phone | Install Mealie as a PWA (browser → "Add to Home Screen"). On Android, share links straight to it. |
+| From your phone | Install Mealie as a PWA (browser → "Add to Home Screen"). To skip copy-paste, see the shortcut tip under [Importing from videos](#6-importing-from-videos). |
 
 ## 5. Importing from Airtable
 Export each Airtable view as CSV (view menu → **Download CSV**). Then, in Mealie, go to
@@ -110,7 +103,58 @@ uv run airtable_import.py Recipes.csv --url http://localhost:9925 --ai        # 
 - `--ai` sends only the rows with no recipe text (just a screenshot or video link) through Import with AI.
   `--ai-all` sends every row through AI instead of the built-in splitter.
 
-## 6. Backups
+## 6. Importing from videos
+Mealie downloads the video (YouTube, TikTok, Instagram, Facebook and most other sites), then builds the
+recipe from the video's caption/description plus what's said in it. Most YouTube videos have subtitles,
+which Mealie uses directly. Everything else is transcribed by Whisper.
+
+### Set up Whisper (once)
+1. Start it:
+   ```bash
+   docker compose --profile whisper up -d
+   docker compose logs -f whisper     # first start downloads the model; wait for "Application startup complete"
+   ```
+   From now on, include `--profile whisper` whenever you run `docker compose up -d`, or add
+   `COMPOSE_PROFILES=whisper` to `.env` so it's always included.
+2. In Mealie, go to **Group Settings → AI** and **add a provider**:
+
+   | Field | Value |
+   |---|---|
+   | Name | `Whisper` |
+   | Base URL | `http://whisper:8000/v1` |
+   | API key | `whisper` (anything; Mealie requires one) |
+   | Model | `Systran/faster-whisper-small` (or whatever `WHISPER_MODEL` is in `.env`) |
+
+3. Set **Audio provider** to `Whisper` and save. Keep Ollama as the **default** and **image** provider.
+4. Click **Test** on the Whisper provider. Test it *after* step 3: only then does Mealie test it as a transcriber.
+
+### Import a video
+- **Create → Import with AI**, paste the video link, and click import. You can add text too, such as
+  "the video says 2 tbsp but I use 1", and it takes priority over the video.
+- **Create → Import from URL** also works with video links.
+- On your phone: in TikTok/Instagram/YouTube, tap **Share → Copy link**, then paste it into Mealie.
+- **Shortcut tip:** opening `https://<your-mealie>/g/<group>/r/create/url?recipe_import_url=<video link>`
+  opens Import from URL with the link already filled in; you just tap Import. `<group>` is in the address bar
+  when you browse Mealie (usually `home`). An iPhone Shortcut or the Android "HTTP Shortcuts" app can build
+  this from the share menu (URL-encode the video link).
+
+A short video usually takes a minute or two. Mealie shows progress: downloading, transcribing,
+building the recipe.
+
+### If a video won't import
+- **"Video" isn't recognized:** check Group Settings → AI has an audio provider set. Without one,
+  Mealie treats the link as a normal web page.
+- **Instagram / private / age-restricted videos:** these need you to be signed in. Export your browser's
+  cookies for that site to a `cookies.txt` file (with a "Get cookies.txt" browser extension), put it in
+  `homelab/data/mealie/`, and add `YTDLP_COOKIEFILE: /app/data/cookies.txt` to the `mealie` service's
+  `environment` in `docker-compose.yml`. Cookies expire, so you'll need to export them again now and then.
+- **A link fails to download:** open it in a browser and paste the full URL it lands on. If many
+  videos from one site fail, the site probably changed; updating Mealie updates its video downloader (yt-dlp).
+- **The recipe comes out vague:** videos that only show the recipe on screen, without saying it or
+  writing it in the caption, can't be read this way. Take screenshots and use Import with AI with images.
+- See what happened: `docker compose logs mealie whisper --tail 100`.
+
+## 7. Backups
 Everything lives in `homelab/data/` (`data/ollama` is just downloaded models and can be re-pulled). Mealie also has **Settings → Backups** (one-click zip). Copy either off the server regularly.
 
 ## Updating

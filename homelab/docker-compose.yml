@@ -77,14 +77,20 @@ services:
     #           count: all
     #           capabilities: [gpu]
 
-  # OpenAI-compatible Whisper server, for videos that have no subtitles.
+  # OpenAI-compatible Whisper server (speaches), for video imports whose videos have no subtitles.
+  # CPU is fine for short recipe videos and leaves the GPU's memory to Ollama.
   whisper:
     image: ghcr.io/speaches-ai/speaches:latest-cpu
     container_name: mealie-whisper
     restart: unless-stopped
     profiles: ["whisper"]
+    environment:
+      # Downloaded on first start (a few hundred MB), then kept in the volume
+      PRELOAD_MODELS: '["${WHISPER_MODEL:-Systran/faster-whisper-small}"]'
+      WHISPER__INFERENCE_DEVICE: cpu
     volumes:
-      - ./data/whisper:/home/ubuntu/.cache/huggingface/hub
+      # A named volume, not ./data: the container runs as a non-root user and can't write to a root-owned folder
+      - whisper-models:/home/ubuntu/.cache/huggingface/hub
 
   cloudflared:
     image: cloudflare/cloudflared:latest
@@ -96,3 +102,6 @@ services:
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
     depends_on:
       - mealie
+
+volumes:
+  whisper-models:
