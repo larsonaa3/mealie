@@ -1,8 +1,13 @@
-# Mealie for a home server: Mealie + PostgreSQL + Ollama (local AI), with optional
-# Whisper (video transcription) and Cloudflare Tunnel (access from anywhere).
+# Mealie for a home server: Mealie + PostgreSQL, with optional Whisper (video
+# transcription) and Cloudflare Tunnel (access from anywhere).
+#
+# Ollama is NOT started here. This server already runs Ollama in the separate `ai-stack`
+# compose (on the GPU, shared with Open WebUI). Mealie joins that stack's Docker network
+# (ai-stack_default) and reaches it at http://ollama:11434/v1. The `ai-stack` stack must be
+# up first. (Forking this without an existing Ollama? See README section 3.)
 #
 #   cp .env.example .env    # then fill in the values
-#   docker compose up -d                                   # Mealie + Ollama
+#   docker compose up -d                                   # Mealie + Postgres
 #   docker compose --profile whisper up -d                 # + local video transcription
 #   docker compose --profile tunnel --profile whisper up -d   # + Cloudflare Tunnel
 
@@ -32,12 +37,11 @@ services:
       POSTGRES_SERVER: postgres
       POSTGRES_PORT: 5432
       POSTGRES_DB: mealie
-      # AI providers (Ollama, Whisper) are configured in the web UI:
-      # Group Settings -> AI. See README.md.
-    # Lets Mealie reach an Ollama installed directly on the host (not in Docker)
-    # at http://host.docker.internal:11434/v1
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      # AI providers (Ollama, Whisper) are configured in the web UI: Group Settings -> AI.
+      # Ollama lives in the `ai-stack` compose; reach it at http://ollama:11434/v1 (see README).
+    networks:
+      - default      # mealie <-> postgres / whisper
+      - ai-stack     # mealie  -> ollama (shared GPU Ollama in the ai-stack compose)
     depends_on:
       postgres:
         condition: service_healthy
@@ -59,24 +63,6 @@ services:
       timeout: 20s
       retries: 3
 
-  ollama:
-    image: ollama/ollama:latest
-    container_name: mealie-ollama
-    restart: unless-stopped
-    volumes:
-      - ./data/ollama:/root/.ollama
-    environment:
-      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-10m}   # unload the model from RAM when idle
-      OLLAMA_CONTEXT_LENGTH: ${OLLAMA_CONTEXT_LENGTH:-16384}  # long recipe pages need a big context
-    # NVIDIA GPU? Install the NVIDIA Container Toolkit and uncomment:
-    # deploy:
-    #   resources:
-    #     reservations:
-    #       devices:
-    #         - driver: nvidia
-    #           count: all
-    #           capabilities: [gpu]
-
   # OpenAI-compatible Whisper server (speaches), for video imports whose videos have no subtitles.
   # CPU is fine for short recipe videos and leaves the GPU's memory to Ollama.
   whisper:
@@ -85,12 +71,12 @@ services:
     restart: unless-stopped
     profiles: ["whisper"]
     environment:
-      # Downloaded on first start (a few hundred MB), then kept in the volume
-      PRELOAD_MODELS: '["${WHISPER_MODEL:-Systran/faster-whisper-small}"]'
       WHISPER__INFERENCE_DEVICE: cpu
     volumes:
       # A named volume, not ./data: the container runs as a non-root user and can't write to a root-owned folder
       - whisper-models:/home/ubuntu/.cache/huggingface/hub
+    # NOTE: the speaches `latest-cpu` image does NOT auto-download via PRELOAD_MODELS (it is a no-op here).
+    # Install the model once after first start (persists in the whisper-models volume) — see README section 6.
 
   cloudflared:
     image: cloudflare/cloudflared:latest
@@ -102,6 +88,12 @@ services:
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
     depends_on:
       - mealie
+
+networks:
+  # The GPU Ollama lives in the separate ai-stack compose; join its network so Mealie can reach it.
+  ai-stack:
+    external: true
+    name: ai-stack_default
 
 volumes:
   whisper-models:

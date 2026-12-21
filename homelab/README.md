@@ -21,20 +21,10 @@ Install Tailscale on the server and your phone/laptop, then open `http://<server
 Only your own devices can reach it.
 
 ## 3. Local AI with Ollama (no OpenAI key needed)
-Mealie works with any OpenAI-compatible API, and Ollama provides one. Everything runs on your server, free.
-
-**Pick a model.** It must handle images (for photo imports) and fit in your RAM:
-
-| Model | Download | RAM needed | Notes |
-|---|---|---|---|
-| `gemma3:4b` | ~3.3 GB | ~6 GB | **Start here.** One model for text and photos. |
-| `qwen2.5vl:7b` | ~6 GB | ~10 GB | Better at handwriting and messy cookbook scans. |
-
-Newer small vision models come out often: check https://ollama.com/search?c=vision.
-
-```bash
-docker compose exec ollama ollama pull gemma3:4b
-```
+Mealie works with any OpenAI-compatible API, and Ollama provides one. This server already runs
+Ollama in the separate `ai-stack` compose (on the GTX 1080, shared with Open WebUI), so Mealie just
+connects to it — no Ollama is started here. (`ai-stack` must be up; this compose joins its
+`ai-stack_default` network to reach it.)
 
 **Connect it in Mealie.** Go to *Group Settings → AI* and add a provider:
 
@@ -43,33 +33,25 @@ docker compose exec ollama ollama pull gemma3:4b
 | Name | `Ollama` |
 | Base URL | `http://ollama:11434/v1` |
 | API key | `ollama` (any text; Mealie requires one, Ollama ignores it) |
-| Model | `gemma3:4b` |
+| Model | `qwen2.5vl:7b` |
 
 Set it as the **default provider** and the **image provider**, then click **Test**.
 
-**Using an NVIDIA GPU (e.g. GTX 1080, 8 GB VRAM)**
-1. Driver: Pascal cards (GTX 10-series) are only supported up to the **580** driver branch. Newer
-   branches drop them, so install `nvidia-driver-580` (or your distro's 580 "legacy" package) and hold it there.
-   Check with `nvidia-smi`.
-2. Install the NVIDIA Container Toolkit, run `sudo nvidia-ctk runtime configure --runtime=docker`, and restart Docker.
-3. Uncomment the `deploy:` GPU block under `ollama` in `docker-compose.yml`, then `docker compose up -d`.
-4. Run an import, then `docker compose exec ollama ollama ps`. The PROCESSOR column should say `100% GPU`.
-   If it shows a CPU/GPU split, the model plus context doesn't fit in VRAM: lower `OLLAMA_CONTEXT_LENGTH`
-   to `8192` in `.env`, or use a smaller model.
+**The model.** `qwen2.5vl:7b` (a ~7B vision model, ~6 GB) is already pulled in the ai-stack and runs
+on the GPU — it handles both text and photo/video imports. To change it, pull into that stack
+(`docker exec ollama ollama pull <model>`) and pick a *vision* model (https://ollama.com/search?c=vision);
+with 8 GB VRAM a ~7-8B 4-bit vision model fits. Use an *instruct* tag, not a *thinking* one (slower).
 
-With 8 GB of VRAM, a ~7-8B vision model at the default 4-bit size fits (for example `qwen2.5vl:7b`, or a newer
-Qwen vision model of similar size; use an *instruct* tag rather than a *thinking* one, which is slower).
-
-**Ollama installed on the host instead of in Docker?** Comment out the `ollama` service, make Ollama listen
-on all interfaces (`OLLAMA_HOST=0.0.0.0` in its systemd service), and use Base URL
-`http://host.docker.internal:11434/v1` in Mealie.
+**Forking this without a separate Ollama?** Add your own `ollama` service to this compose (GPU example:
+see the `ai-stack` compose or this branch's history) and point the Base URL above at it. On Pascal cards
+(GTX 10-series) hold the driver at the **580** branch — newer branches drop support.
 
 **Video imports (optional).** Ollama can't turn speech into text, so video imports need a small
 Whisper server. See [Importing from videos](#6-importing-from-videos) below.
 
 **What to expect from a small local model**
-- **Speed:** with CPU only, a photo or video import takes about 30 seconds to a few minutes. A GPU makes it near-instant (see the commented block in `docker-compose.yml`).
-- **Accuracy:** good on typed and printed recipes, weaker on messy handwriting. Check the result before saving. If handwriting is poor, try `qwen2.5vl:7b`.
+- **Speed:** on the GPU, photo/video imports are near-instant; CPU-only would be 30 seconds to a few minutes.
+- **Accuracy:** good on typed and printed recipes, weaker on messy handwriting. Check the result before saving.
 - **Timeouts:** each provider has a 300-second timeout. Raise it in the provider settings if a slow server cuts off imports.
 
 ## 4. Adding recipes
@@ -109,11 +91,17 @@ recipe from the video's caption/description plus what's said in it. Most YouTube
 which Mealie uses directly. Everything else is transcribed by Whisper.
 
 ### Set up Whisper (once)
-1. Start it:
+1. Start it, then install the model (the `latest-cpu` image does **not** auto-download it):
    ```bash
    docker compose --profile whisper up -d
-   docker compose logs -f whisper     # first start downloads the model; wait for "Application startup complete"
+   docker compose logs -f whisper     # wait for "Application startup complete", then Ctrl-C
+
+   # one-time: download the transcription model (~460 MB, persists in the whisper-models volume)
+   docker compose exec mealie curl -s -X POST \
+     "http://whisper:8000/v1/models/Systran%2Ffaster-whisper-small"
+   # -> {"message":"Model 'Systran/faster-whisper-small' downloaded"}
    ```
+   (`%2F` is the URL-encoded `/` in the model id; match `WHISPER_MODEL` in `.env` if you changed it.)
    From now on, include `--profile whisper` whenever you run `docker compose up -d`, or add
    `COMPOSE_PROFILES=whisper` to `.env` so it's always included.
 2. In Mealie, go to **Group Settings → AI** and **add a provider**:
@@ -155,7 +143,7 @@ building the recipe.
 - See what happened: `docker compose logs mealie whisper --tail 100`.
 
 ## 7. Backups
-Everything lives in `homelab/data/` (`data/ollama` is just downloaded models and can be re-pulled). Mealie also has **Settings → Backups** (one-click zip). Copy either off the server regularly.
+Everything lives in `homelab/data/` — `data/mealie` (files/images) and `data/postgres` (the recipe database, the source of truth). The easiest backup is Mealie's **Settings → Backups** (one-click zip); copy it off the server regularly. For Postgres directly: `docker compose exec postgres pg_dump -U mealie mealie > mealie.sql`.
 
 ## Updating
 Read the release notes, bump `MEALIE_VERSION` in `.env`, then `docker compose pull && docker compose up -d`.
